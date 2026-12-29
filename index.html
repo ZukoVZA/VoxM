@@ -1836,6 +1836,25 @@
         .cy-arrow { position: relative; z-index: 1; font-size: 1.4rem; margin-left: 4px; }
         .cy-tab { position: absolute; right: 30px; bottom: -3px; width: 48px; height: 4px; background: var(--edge); transform: skewX(-45deg); box-shadow: 0 0 8px rgba(255,26,43,0.8); }
 
+        /* BENTUK RACING: ujung kiri rendah, ujung kanan tinggi, aksen merah tebal kiri atas */
+        .hex-btn { --tl: 28px; --bl: 11px; --tr: 13px; --br: 23px; --edge: #e60012; }
+        .hex-btn-sm { --tl: 21px; --bl: 8px; --tr: 10px; --br: 18px; }
+        .cy-card { --tl: 36px; --bl: 14px; --tr: 16px; --br: 29px; }
+        .hex-btn .hex-btn-outer, .hex-btn .hex-btn-inner, .cy-card .cy-outer, .cy-card .cy-inner {
+            clip-path: polygon(var(--tl) 0, calc(100% - var(--tr)) 0, 100% 37%, calc(100% - var(--br)) 100%, var(--bl) 100%, 0 67%);
+        }
+        .hex-btn-outer { padding: 2px; }
+        .cy-outer { position: relative; }
+        .hex-btn-outer::after, .cy-outer::after {
+            content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: var(--edge);
+            clip-path: polygon(0 67%, var(--tl) 0, 48% 0, calc(48% - 6px) 5px, calc(var(--tl) + 3px) 5px, 7px 67%, calc(var(--bl) + 3px) calc(100% - 2px), var(--bl) 100%);
+        }
+        .hex-btn .hex-btn-tab, .cy-card .cy-tab {
+            right: var(--br); bottom: -3px; width: 24%; height: 5px; background: var(--edge); transform: none;
+            clip-path: polygon(7px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+        }
+        .hex-btn .btn-label, .cy-card .cy-name { font-style: italic; }
+
 </style>
 </head>
 <body>
