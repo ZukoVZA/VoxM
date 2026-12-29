@@ -2838,7 +2838,7 @@
 
                 const regulars = filtered
                     .filter((m) => m.tag !== 'Ketua' && m.tag !== 'Wakil')
-                    .sort((a, b) => sortNameKey(a.display_name).localeCompare(sortNameKey(b.display_name), 'id'));
+                    .sort((a, b) => Number(b.role === 'admin') - Number(a.role === 'admin') || sortNameKey(a.display_name).localeCompare(sortNameKey(b.display_name), 'id'));
 
                 leadersSection.style.display = leaders.length > 0 ? 'block' : 'none';
                 leadersCount.textContent = String(leaders.length);
@@ -2857,7 +2857,8 @@
                     membersList.innerHTML = regulars.map(renderMemberCardHtml).join('');
                 }
 
-                document.querySelectorAll('[data-member-id]').forEach((card) => {
+                /* hanya card di daftar (card drawer punya listener sendiri) */
+                [...leadersList.querySelectorAll('[data-member-id]'), ...membersList.querySelectorAll('[data-member-id]')].forEach((card) => {
                     card.addEventListener('click', () => {
                         openMemberModal(card.getAttribute('data-member-id'));
                     });
