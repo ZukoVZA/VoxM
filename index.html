@@ -2150,7 +2150,7 @@
 
             <!-- Banner Proteksi Admin Lain -->
             <div id="mmProtectedBanner" class="mm-protected-banner">
-                Data admin lain dilindungi dan tidak dapat diubah atau dihapus.
+                Data admin lain tidak dapat diubah, hanya card-nya yang bisa dihapus.
             </div>
 
             <!-- Form Edit (HANYA muncul untuk yang diizinkan) -->
@@ -2215,18 +2215,19 @@
                             <input id="editWaInput" type="text" class="form-input" placeholder="0812-xxxx">
                         </div>
 
-                        <div class="danger-row">
-                            <button id="deleteMemberBtn" type="button" class="btn-danger">Hapus Member</button>
-                            <button id="cancelDeleteBtn" type="button" class="btn-cancel-inline" style="display: none;">Batal</button>
-                        </div>
                     </div>
 
-                    <div id="editMemberError" class="inline-error" style="margin-top: 12px;"></div>
                     <div style="margin-top: 12px;">
                         <button id="saveMemberBtn" type="submit" class="btn-primary">Simpan Perubahan</button>
                     </div>
                 </form>
             </div>
+
+            <div id="editMemberError" class="inline-error" style="margin-top: 12px;"></div>
+            <div class="danger-row">
+                        <button id="deleteMemberBtn" type="button" class="btn-danger">Hapus Member</button>
+                        <button id="cancelDeleteBtn" type="button" class="btn-cancel-inline" style="display: none;">Batal</button>
+                    </div>
         </div>
     </div>
 
@@ -2569,7 +2570,7 @@
             }
 
             function canDeleteMember(m) {
-                return Boolean(isAdmin() && m && m.role !== 'admin' && !isSelf(m));
+                return Boolean(isAdmin() && m && !isSelf(m));
             }
 
             function setStatus(message, isInfo, showRetry) {
@@ -3423,7 +3424,7 @@
                 if (!selectedMemberId) return;
                 const target = members.find((item) => item.id === selectedMemberId);
                 if (!target || !canDeleteMember(target)) {
-                    showToast('Akun admin tidak dapat dihapus dari web.');
+                    showToast('Card ini tidak dapat dihapus.');
                     return;
                 }
                 if (!deleteConfirming) {
