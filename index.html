@@ -1815,6 +1815,27 @@
         #openAccountBtn { width: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid var(--crimson-bright); background: rgba(230,0,18,0.2); color: #fff; cursor: pointer; }
 
         #memberModal, #accountModal { z-index: 220; }
+        /* CARD MEMBER CYBER RACING (bentuk sama dengan tombol menu utama) */
+        .cy-card { --edge: linear-gradient(135deg, #ff2a3a, #c4000f 50%, #ff1a2b); position: relative; display: block; width: 100%; flex-shrink: 0; margin-bottom: 4px; padding: 0; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: transform 0.16s ease, filter 0.16s ease; }
+        .cy-card:active { transform: scale(0.985); filter: drop-shadow(0 0 14px rgba(255,26,43,0.8)); }
+        .cy-card.theme-ketua { --edge: linear-gradient(120deg, #ff2a5f, #ff8c00, #ffe600, #00e676, #00e5ff, #651fff, #ff2aff); }
+        .cy-card.theme-wakil { --edge: linear-gradient(135deg, #8c5d00, #fff3b0 40%, #f5c236 65%, #9b6a00); }
+        .cy-outer { display: block; padding: 2px; background: var(--edge); clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%); }
+        .cy-inner { position: relative; display: flex; align-items: center; height: 70px; padding: 0 20px 0 92px; background-color: #120d10; background-size: cover; background-position: center; clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 50%, calc(100% - 17px) 100%, 17px 100%, 0 50%); }
+        .cy-inner::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 4px), linear-gradient(115deg, transparent 72%, rgba(255,26,43,0.22) 72% 76%, transparent 76% 79%, rgba(255,26,43,0.14) 79% 81%, transparent 81%); }
+        .cy-avatar { position: absolute; left: 0; top: 0; bottom: 0; width: 96px; display: flex; align-items: center; justify-content: center; overflow: hidden; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent 100%); mask-image: linear-gradient(90deg, #000 62%, transparent 100%); background: linear-gradient(135deg, #2a1016, #0e0e13); }
+        .cy-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .cy-avatar b { font-size: 1.15rem; font-style: italic; }
+        .cy-info { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; text-shadow: 0 1px 4px #000; }
+        .cy-line, .cy-sub { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .cy-line > * { flex-shrink: 0; }
+        .cy-line .role-tag, .cy-line .role-tag-wrap .role-tag { font-size: 0.6rem; }
+        .cy-line .cy-name { flex-shrink: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 800; font-style: italic; letter-spacing: 0.03em; font-size: 0.95rem; }
+        .cy-admin { padding: 2px 6px; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.08em; background: var(--crimson); transform: skewX(-12deg); text-shadow: none; }
+        .cy-id { font-family: monospace; font-size: 0.75rem; opacity: 0.85; }
+        .cy-arrow { position: relative; z-index: 1; font-size: 1.4rem; margin-left: 4px; }
+        .cy-tab { position: absolute; right: 30px; bottom: -3px; width: 48px; height: 4px; background: var(--edge); transform: skewX(-45deg); box-shadow: 0 0 8px rgba(255,26,43,0.8); }
+
 </style>
 </head>
 <body>
@@ -2791,28 +2812,26 @@
             }
 
             function renderMemberCardHtml(m) {
-                const themeCls = getThemeClass(m.tag);
                 const av = safeImageUrl(m.avatar_url);
                 const bn = safeImageUrl(m.banner_url);
                 const avatarInner = av
-                    ? '<img src="' + escapeHtml(av) + '" alt="' + escapeHtml(m.display_name) + '" loading="lazy">'
-                    : escapeHtml(getInitials(m.display_name));
+                    ? '<img src="' + escapeHtml(av) + '" alt="" loading="lazy">'
+                    : '<b>' + escapeHtml(getInitials(m.display_name)) + '</b>';
                 const bannerStyle = bn
-                    ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.78) 0%, rgba(16,16,22,0.62) 60%, rgba(12,12,16,0.88) 100%), url(\'' + escapeHtml(bn) + '\');"'
+                    ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.9) 0%, rgba(14,10,14,0.66) 60%, rgba(10,10,14,0.82) 100%), url(\'' + escapeHtml(bn) + '\');"'
                     : '';
+                const admin = (isAdmin() && m.role === 'admin') ? '<span class="cy-admin">ADMIN</span>' : '';
                 return (
-                    '<button type="button" class="member-card ' + themeCls + '" data-member-id="' + escapeHtml(m.id) + '">' +
-                        '<div class="member-tag-row">' + buildTagHtml(m.tag) + buildNoteHtml(m.note) + buildAdminShieldHtml(m) + '</div>' +
-                        '<div class="avatar-frame">' +
-                            '<div class="avatar-inner">' + avatarInner + '</div>' +
-                        '</div>' +
-                        '<div class="banner-frame">' +
-                            '<div class="banner-inner"' + bannerStyle + '>' +
-                                '<div class="member-name">' + escapeHtml(m.display_name) + '</div>' +
-                                '<div class="member-id">ID: ' + escapeHtml(m.game_id || '-') + '</div>' +
-                                '<span class="member-chevron" aria-hidden="true">&rsaquo;</span>' +
-                            '</div>' +
-                        '</div>' +
+                    '<button type="button" class="cy-card ' + getThemeClass(m.tag) + '" data-member-id="' + escapeHtml(m.id) + '">' +
+                        '<span class="cy-outer"><span class="cy-inner"' + bannerStyle + '>' +
+                            '<span class="cy-avatar">' + avatarInner + '</span>' +
+                            '<span class="cy-info">' +
+                                '<span class="cy-line">' + buildTagHtml(m.tag) + '<span class="cy-name">' + escapeHtml(m.display_name) + '</span>' + admin + '</span>' +
+                                '<span class="cy-sub"><span class="cy-id">ID: ' + escapeHtml(m.game_id || '-') + '</span>' + buildNoteHtml(m.note) + '</span>' +
+                            '</span>' +
+                            '<span class="cy-arrow" aria-hidden="true">&rsaquo;</span>' +
+                        '</span></span>' +
+                        '<span class="cy-tab" aria-hidden="true"></span>' +
                     '</button>'
                 );
             }
