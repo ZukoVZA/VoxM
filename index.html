@@ -1774,7 +1774,14 @@
         #toast.show {
             display: block;
         }
-    </style>
+            /* Dua tombol sejajar: Tentang Club & Info RM */
+        .menu-pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 2.8vw, 14px); width: 100%; }
+        .menu-pair .hex-btn { min-width: 0; }
+        .menu-pair .btn-icon { left: 14px; width: 18px; height: 18px; }
+        .menu-pair .btn-arrow { display: none; }
+        .menu-pair .btn-label { padding-inline: 34px 12px; font-size: clamp(0.76rem, 1.9vh, 0.95rem); }
+
+</style>
 </head>
 <body>
     <!-- Layer Background & Dekorasi -->
@@ -1886,6 +1893,7 @@
                 </button>
 
                 <!-- 3. Tentang Club -->
+                <div class="menu-pair">
                 <button type="button" class="hex-btn" data-menu="Tentang Club">
                     <div class="hex-btn-outer">
                         <div class="hex-btn-inner">
@@ -1900,6 +1908,19 @@
                     </div>
                     <span class="hex-btn-tab"></span>
                 </button>
+                <button type="button" class="hex-btn" data-menu="Info RM">
+                    <div class="hex-btn-outer">
+                        <div class="hex-btn-inner">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5V3zm3 1h11l-2.5 4.5L19 13H8V4z"/></svg>
+                            <span class="btn-label">Info RM</span>
+                            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m9 18 6-6-6-6"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="hex-btn-tab"></span>
+                </button>
+                </div>
             </nav>
 
             <!-- 2 TOMBOL SOSIAL -->
@@ -2449,6 +2470,11 @@
                 return String(name || '').replace(/^[•\s]+/, '').trim().toLowerCase();
             }
 
+            function parseSortOrder(value) {
+                const n = Number(value);
+                return String(value).trim() !== '' && Number.isFinite(n) ? n : 100;
+            }
+
             function normalizeWaLink(wa) {
                 const raw = String(wa || '').trim();
                 if (!raw || raw.toUpperCase() === 'OFF') return '';
@@ -2456,6 +2482,8 @@
                 if (digits.length < 8) return '';
                 if (digits.startsWith('0')) {
                     digits = '62' + digits.slice(1);
+                } else if (digits.startsWith('8')) {
+                    digits = '62' + digits;
                 }
                 return 'https://wa.me/' + digits;
             }
@@ -3226,19 +3254,15 @@
 
                     if (draftAvatarFile) {
                         const uploaded = await uploadImageFile(m, draftAvatarFile, 'avatar', 400, 400);
-                        if (m.avatar_url) await removeOldStorageFile(m.avatar_url);
                         nextAvatarUrl = uploaded;
                     } else if (removeAvatarFlag && m.avatar_url) {
-                        await removeOldStorageFile(m.avatar_url);
                         nextAvatarUrl = null;
                     }
 
                     if (draftBannerFile) {
                         const uploaded = await uploadImageFile(m, draftBannerFile, 'banner', 900, 360);
-                        if (m.banner_url) await removeOldStorageFile(m.banner_url);
                         nextBannerUrl = uploaded;
                     } else if (removeBannerFlag && m.banner_url) {
-                        await removeOldStorageFile(m.banner_url);
                         nextBannerUrl = null;
                     }
 
@@ -3252,11 +3276,15 @@
                         payload.game_id = editGameIdInput.value.trim() || null;
                         payload.tag = editTagSelect.value;
                         payload.note = editNoteInput.value.trim();
-                        payload.sort_order = Number(editSortInput.value) || 100;
+                        payload.sort_order = parseSortOrder(editSortInput.value);
                     }
 
-                    const { error } = await client.from('members').update(payload).eq('id', m.id);
+                    const { data: updated, error } = await client.from('members').update(payload).eq('id', m.id).select('id');
                     if (error) throw error;
+                    if (!updated || !updated.length) throw new Error('Perubahan ditolak (tidak ada izin).');
+
+                    if (m.avatar_url && m.avatar_url !== nextAvatarUrl) await removeOldStorageFile(m.avatar_url);
+                    if (m.banner_url && m.banner_url !== nextBannerUrl) await removeOldStorageFile(m.banner_url);
 
                     if (canEditAdminFields(m)) {
                         const waVal = editWaInput.value.trim();
@@ -3267,7 +3295,8 @@
                             if (waErr) throw waErr;
                             memberContactsMap[m.id] = waVal;
                         } else {
-                            await client.from('member_contacts').delete().eq('member_id', m.id);
+                            const { error: delErr } = await client.from('member_contacts').delete().eq('member_id', m.id);
+                            if (delErr) throw delErr;
                             delete memberContactsMap[m.id];
                         }
                     }
@@ -3304,10 +3333,11 @@
                 try {
                     const client = await ensureSupabaseClient();
                     if (!client) throw new Error('Koneksi Supabase tidak tersedia.');
+                    const { data: deleted, error } = await client.from('members').delete().eq('id', target.id).select('id');
+                    if (error) throw error;
+                    if (!deleted || !deleted.length) throw new Error('Penghapusan ditolak (tidak ada izin).');
                     if (target.avatar_url) await removeOldStorageFile(target.avatar_url);
                     if (target.banner_url) await removeOldStorageFile(target.banner_url);
-                    const { error } = await client.from('members').delete().eq('id', selectedMemberId);
-                    if (error) throw error;
                     delete memberContactsMap[selectedMemberId];
                     await loadMembers();
                     closeMemberModal();
@@ -3337,7 +3367,7 @@
                 const tag = document.getElementById('addTagSelect').value;
                 const note = document.getElementById('addNoteInput').value.trim();
                 const whatsapp = document.getElementById('addWaInput').value.trim();
-                const sort_order = Number(document.getElementById('addSortInput').value) || 100;
+                const sort_order = parseSortOrder(document.getElementById('addSortInput').value);
 
                 if (!display_name || !username) {
                     addMemberError.textContent = 'Nickname Game dan Username wajib diisi.';
@@ -3528,7 +3558,9 @@
                         updateAuthUI();
                     }
 
-                    client.auth.onAuthStateChange(async (_event, session) => {
+                    client.auth.onAuthStateChange((_event, session) => {
+                        /* setTimeout: hindari deadlock query Supabase di dalam callback auth */
+                        setTimeout(async () => {
                         currentUser = (session && session.user) ? session.user : null;
                         if (currentUser) {
                             await fetchCurrentMemberProfile();
@@ -3537,6 +3569,7 @@
                             memberContactsMap = {};
                         }
                         updateAuthUI();
+                        }, 0);
                     });
 
                     await loadMembers();
