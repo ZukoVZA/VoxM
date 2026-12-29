@@ -3026,15 +3026,23 @@
                 return raw.slice(idx + marker.length).split('?')[0];
             }
 
+            /* true jika file benar-benar terhapus (atau bukan file di bucket ini) */
             async function removeOldStorageFile(url) {
+                const path = extractStoragePath(url);
+                if (!path) return true;
                 try {
                     const client = await ensureSupabaseClient();
-                    if (!client) return;
-                    const path = extractStoragePath(url);
-                    if (!path) return;
-                    await client.storage.from(STORAGE_BUCKET).remove([path]);
+                    if (!client) return false;
+                    const { data, error } = await client.storage.from(STORAGE_BUCKET).remove([decodeURIComponent(path)]);
+                    /* Jika ditolak policy, Supabase mengembalikan data kosong tanpa error */
+                    if (error || !data || !data.length) {
+                        console.warn('Gagal hapus file storage:', path, error);
+                        return false;
+                    }
+                    return true;
                 } catch (e) {
-                    /* Best effort cleanup */
+                    console.warn('Gagal hapus file storage:', path, e);
+                    return false;
                 }
             }
 
@@ -3380,8 +3388,9 @@
                     if (error) throw error;
                     if (!updated || !updated.length) throw new Error('Perubahan ditolak (tidak ada izin).');
 
-                    if (m.avatar_url && m.avatar_url !== nextAvatarUrl) await removeOldStorageFile(m.avatar_url);
-                    if (m.banner_url && m.banner_url !== nextBannerUrl) await removeOldStorageFile(m.banner_url);
+                    let fileLeft = false;
+                    if (m.avatar_url && m.avatar_url !== nextAvatarUrl) fileLeft = !(await removeOldStorageFile(m.avatar_url));
+                    if (m.banner_url && m.banner_url !== nextBannerUrl) fileLeft = !(await removeOldStorageFile(m.banner_url)) || fileLeft;
 
                     if (canEditAdminFields(m)) {
                         const waVal = editWaInput.value.trim();
@@ -3400,7 +3409,7 @@
 
                     await loadMembers();
                     closeMemberModal();
-                    showToast('Perubahan profil tersimpan.');
+                    showToast(fileLeft ? 'Tersimpan, tetapi file lama gagal dihapus di storage.' : 'Perubahan profil tersimpan.');
                 } catch (err) {
                     editMemberError.textContent = err.message || 'Gagal menyimpan perubahan.';
                     editMemberError.classList.add('show');
@@ -3433,12 +3442,13 @@
                     const { data: deleted, error } = await client.from('members').delete().eq('id', target.id).select('id');
                     if (error) throw error;
                     if (!deleted || !deleted.length) throw new Error('Penghapusan ditolak (tidak ada izin).');
-                    if (target.avatar_url) await removeOldStorageFile(target.avatar_url);
-                    if (target.banner_url) await removeOldStorageFile(target.banner_url);
+                    let fileLeft = false;
+                    if (target.avatar_url) fileLeft = !(await removeOldStorageFile(target.avatar_url));
+                    if (target.banner_url) fileLeft = !(await removeOldStorageFile(target.banner_url)) || fileLeft;
                     delete memberContactsMap[selectedMemberId];
                     await loadMembers();
                     closeMemberModal();
-                    showToast('Member dihapus.');
+                    showToast(fileLeft ? 'Member dihapus, tetapi file gambarnya masih ada di storage.' : 'Member dihapus.');
                 } catch (err) {
                     editMemberError.textContent = err.message || 'Gagal menghapus member.';
                     editMemberError.classList.add('show');
@@ -3495,17 +3505,18 @@
                         .single();
                     if (error) throw error;
 
+                    let waFailed = false;
                     if (whatsapp && inserted && inserted.id) {
                         const { error: waErr } = await client
                             .from('member_contacts')
                             .upsert({ member_id: inserted.id, whatsapp });
-                        if (waErr) throw waErr;
-                        memberContactsMap[inserted.id] = whatsapp;
+                        if (waErr) waFailed = true;
+                        else memberContactsMap[inserted.id] = whatsapp;
                     }
 
                     await loadMembers();
                     closeAddMemberModal();
-                    showToast('Member "' + display_name + '" ditambahkan.');
+                    showToast('Member "' + display_name + '" ditambahkan' + (waFailed ? ', tetapi nomor WA gagal disimpan.' : '.'));
                 } catch (err) {
                     addMemberError.textContent = err.message || 'Gagal menambah member.';
                     addMemberError.classList.add('show');
