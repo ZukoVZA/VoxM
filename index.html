@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>VOX MORTIS — Racing Club</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         /* =========================================================
            1. RESET & VARIABEL WARNA
@@ -886,6 +887,23 @@
             transform: scale(0.98);
         }
 
+        .leader-card.role-ketua .leader-avatar {
+            border: 2px solid #fbbf24;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+        }
+
+        .leader-card.role-ketua .leader-banner {
+            border-color: rgba(251, 191, 36, 0.55);
+        }
+
+        .leader-card.role-wakil .leader-avatar {
+            border: 2px solid #38bdf8;
+        }
+
+        .leader-card.role-wakil .leader-banner {
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
         .leader-top-row {
             position: relative;
             z-index: 3;
@@ -900,7 +918,8 @@
             flex: 0 0 auto;
             width: 42px;
             height: 42px;
-            border-radius: 5px;
+            aspect-ratio: 1 / 1;
+            border-radius: 7px;
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -911,12 +930,53 @@
             font-size: 0.78rem;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
         }
+        .mv-info-bar {
+            padding: 8px 12px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.76rem;
+            color: #d4d4d8;
+            line-height: 1.4;
+        }
 
-        .leader-avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
+        .mv-status-box {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            background: rgba(230, 0, 18, 0.14);
+            border: 1px solid rgba(230, 0, 18, 0.5);
+            color: #fecaca;
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        .mv-status-box.show {
+            display: flex;
+        }
+
+        .mv-icon-btn {
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mv-icon-btn:hover {
+            border-color: var(--crimson-bright);
+            background: rgba(230, 0, 18, 0.18);
         }
 
         .leader-tags {
@@ -1749,7 +1809,7 @@
     <!-- =========================================================
          LAYAR UTAMA (.app-wrapper)
     ========================================================= -->
-    <div class="app-wrapper">
+    <div id="homeView" class="app-wrapper">
         <!-- HEADER -->
         <header class="app-header">
             <button id="menuBtn" type="button" aria-label="Buka Menu" aria-expanded="false" aria-controls="navDrawer">
@@ -1804,7 +1864,7 @@
             <!-- 3 TOMBOL MENU UTAMA: MEMBER -> MOMENT -> TENTANG CLUB -->
             <nav class="menu-list" aria-label="Menu Utama">
                 <!-- 1. Member -->
-                <button type="button" class="hex-btn" data-menu="Member">
+                <button type="button" class="hex-btn" data-action="open-members" data-menu="Member">
                     <div class="hex-btn-outer">
                         <div class="hex-btn-inner">
                             <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1907,12 +1967,19 @@
             <button id="backToHomeBtn" type="button" class="mv-back-btn">&larr; Beranda</button>
             <div class="mv-header-title-wrap">
                 <div class="mv-header-title">MEMBER CLUB</div>
-                <div id="mvMemberCount" class="mv-header-sub">39 Member Terdaftar</div>
+                <div id="mvMemberCount" class="mv-header-sub">Memuat...</div>
             </div>
+            <button id="refreshMembersBtn" type="button" class="mv-icon-btn" title="Muat Ulang Data" aria-label="Muat Ulang Data">&#8635;</button>
             <button id="mvAuthBtn" type="button" class="mv-auth-btn">Login</button>
         </header>
 
         <div class="mv-container">
+            <!-- Status Error / Warning -->
+            <div id="mvErrorBox" class="mv-status-box">
+                <span id="mvErrorText"></span>
+                <button id="retryMembersBtn" type="button" class="mm-mini-btn">Coba Lagi</button>
+            </div>
+
             <!-- Pencarian & Filter -->
             <div class="mv-controls">
                 <div class="mv-search-wrap">
@@ -1929,9 +1996,9 @@
             <!-- Toolbar Khusus Admin -->
             <div id="adminToolbar" class="admin-toolbar">
                 <span class="admin-badge">MODE ADMIN</span>
+                <span style="font-size:0.72rem;color:#fecaca;flex:1;">WhatsApp terlihat &amp; bisa edit semua member</span>
                 <div class="admin-actions">
                     <button id="openAddMemberBtn" type="button" class="btn-add-member">+ Tambah Member</button>
-                    <button id="resetDataBtn" type="button" class="btn-reset-data">Reset Data</button>
                 </div>
             </div>
 
@@ -1945,7 +2012,7 @@
                 <div class="mv-section-header">
                     <span class="mv-section-title">KETUA &amp; WAKIL</span>
                     <span class="mv-section-line"></span>
-                    <span id="leadersCount" class="mv-section-count">3</span>
+                    <span id="leadersCount" class="mv-section-count">0</span>
                 </div>
                 <div id="leadersGrid" class="leaders-grid"></div>
             </div>
@@ -1954,7 +2021,7 @@
                 <div class="mv-section-header">
                     <span class="mv-section-title">DAFTAR MEMBER</span>
                     <span class="mv-section-line"></span>
-                    <span id="regularCount" class="mv-section-count">36</span>
+                    <span id="regularCount" class="mv-section-count">0</span>
                 </div>
                 <div id="membersList" class="members-list"></div>
             </div>
@@ -2018,16 +2085,17 @@
             <form id="loginForm">
                 <div class="form-group">
                     <label for="loginUsername" class="form-label">USERNAME</label>
-                    <input id="loginUsername" type="text" class="form-input" placeholder="contoh: akira atau admin" required autocomplete="username">
+                    <input id="loginUsername" type="text" class="form-input" placeholder="contoh: akira" required autocomplete="username">
                 </div>
                 <div class="form-group">
                     <label for="loginPassword" class="form-label">PASSWORD</label>
                     <input id="loginPassword" type="password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
                 </div>
+                <div id="loginError" class="inline-error"></div>
                 <p class="login-info">
-                    * Mode demo: masukkan <strong>admin</strong> untuk akses Admin penuh, atau username member (mis. <strong>akira</strong>, <strong>vza21</strong>, <strong>missile</strong>) untuk edit profil sendiri. Password bebas diisi.
+                    * Gunakan username &amp; password dari Admin.
                 </p>
-                <button type="submit" class="btn-primary">Login</button>
+                <button id="loginSubmitBtn" type="submit" class="btn-primary">Login</button>
             </form>
         </div>
     </div>
@@ -2067,6 +2135,11 @@
                     </div>
 
                     <div class="form-group">
+                        <label for="editGameIdInput" class="form-label">ID Game</label>
+                        <input id="editGameIdInput" type="text" class="form-input" placeholder="6962028506">
+                    </div>
+
+                    <div class="form-group">
                         <label class="form-label">Foto Profil Custom</label>
                         <div class="upload-control-row">
                             <label class="file-upload-btn" for="editAvatarFile">Upload Foto Profil</label>
@@ -2090,12 +2163,12 @@
 
                         <div class="form-row-2">
                             <div class="form-group">
-                                <label for="editGameIdInput" class="form-label">ID Game</label>
-                                <input id="editGameIdInput" type="text" class="form-input" placeholder="6962028506">
+                                <label for="editUsernameInput" class="form-label">Username Login</label>
+                                <input id="editUsernameInput" type="text" class="form-input" placeholder="username akun">
                             </div>
                             <div class="form-group">
-                                <label for="editWaInput" class="form-label">No. WhatsApp</label>
-                                <input id="editWaInput" type="text" class="form-input" placeholder="0812-xxxx atau OFF">
+                                <label for="editSortInput" class="form-label">Urutan (Sort)</label>
+                                <input id="editSortInput" type="number" class="form-input" value="100">
                             </div>
                         </div>
 
@@ -2115,8 +2188,8 @@
                         </div>
 
                         <div class="form-group" style="margin-bottom:0;">
-                            <label for="editUsernameInput" class="form-label">Username Login</label>
-                            <input id="editUsernameInput" type="text" class="form-input" placeholder="username akun">
+                            <label for="editWaInput" class="form-label">No. WhatsApp</label>
+                            <input id="editWaInput" type="text" class="form-input" placeholder="0812-xxxx atau OFF">
                         </div>
 
                         <div class="danger-zone">
@@ -2126,7 +2199,7 @@
                     </div>
 
                     <div style="margin-top: 14px;">
-                        <button type="submit" class="btn-primary">Simpan Perubahan</button>
+                        <button id="saveMemberBtn" type="submit" class="btn-primary">Simpan Perubahan</button>
                     </div>
                 </form>
             </div>
@@ -2149,12 +2222,12 @@
                 </div>
                 <div class="form-row-2">
                     <div class="form-group">
-                        <label for="addGameIdInput" class="form-label">ID Game *</label>
-                        <input id="addGameIdInput" type="text" class="form-input" placeholder="contoh: 6912345678" required>
+                        <label for="addUsernameInput" class="form-label">Username Login *</label>
+                        <input id="addUsernameInput" type="text" class="form-input" placeholder="contoh: namabaru" required>
                     </div>
                     <div class="form-group">
-                        <label for="addWaInput" class="form-label">No. WhatsApp</label>
-                        <input id="addWaInput" type="text" class="form-input" placeholder="0812-xxxx-xxxx atau OFF">
+                        <label for="addGameIdInput" class="form-label">ID Game</label>
+                        <input id="addGameIdInput" type="text" class="form-input" placeholder="contoh: 6912345678">
                     </div>
                 </div>
                 <div class="form-row-2">
@@ -2171,12 +2244,21 @@
                         <input id="addNoteInput" type="text" class="form-input" placeholder="mis. 1A, Baru, Izin">
                     </div>
                 </div>
-                <div class="form-group">
-                    <label for="addUsernameInput" class="form-label">Username Login (Opsional)</label>
-                    <input id="addUsernameInput" type="text" class="form-input" placeholder="kosongkan untuk buat otomatis">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="addWaInput" class="form-label">No. WhatsApp</label>
+                        <input id="addWaInput" type="text" class="form-input" placeholder="0812-xxxx atau OFF">
+                    </div>
+                    <div class="form-group">
+                        <label for="addSortInput" class="form-label">Urutan (Sort)</label>
+                        <input id="addSortInput" type="number" class="form-input" value="100">
+                    </div>
                 </div>
+                <p class="login-info">
+                    * Menambahkan kartu member ke database. Untuk akses login member, buat akun email <strong>{username}@klub.local</strong> di Supabase Authentication &rarr; Users lalu tautkan User UID-nya.
+                </p>
                 <div id="addMemberError" class="inline-error"></div>
-                <button type="submit" class="btn-primary">Tambahkan Member</button>
+                <button id="addMemberSubmitBtn" type="submit" class="btn-primary">Tambahkan Member</button>
             </form>
         </div>
     </div>
@@ -2187,9 +2269,1091 @@
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
+        /* =========================================================
+           KONFIGURASI SUPABASE
+        ========================================================= */
+        const SUPABASE_URL = 'https://dcoqegtnxahjirxpiimq.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_pHDEKBntsqIfPj3Ef0MVOw_Fy2Eh46O';
+        const AUTH_EMAIL_DOMAIN = 'klub.local';
+        const STORAGE_BUCKET = 'member-assets';
+
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+            : null;
+
         document.addEventListener('DOMContentLoaded', () => {
             /* =========================================================
-               1. DATA AWAL 39 MEMBER (EXACT DARI DOKUMEN)
+               1. STATE APLIKASI (DATA LIVE DARI SUPABASE)
+            ========================================================= */
+            let members = [];
+            let contactsMap = {}; // member_id -> whatsapp (HANYA di memori JS saat admin login)
+            let currentUser = null; // Supabase auth user
+            let currentMember = null; // Baris public.members milik currentUser
+            let isLoadingMembers = false;
+            let activeFilter = 'all';
+            let searchQuery = '';
+            let selectedMemberId = null;
+            let draftAvatarFile = null;
+            let draftBannerFile = null;
+            let draftAvatarPreview = '';
+            let draftBannerPreview = '';
+            let removeAvatarFlag = false;
+            let removeBannerFlag = false;
+            let deleteConfirming = false;
+            let deleteTimer = null;
+            let toastTimer = null;
+
+            /* =========================================================
+               2. REFERENSI ELEMEN DOM
+            ========================================================= */
+            const homeView = document.getElementById('homeView');
+            const menuBtn = document.getElementById('menuBtn');
+            const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+            const drawerBackdrop = document.getElementById('drawerBackdrop');
+            const navDrawer = document.getElementById('navDrawer');
+            const drawerFooter = document.getElementById('drawerFooter');
+
+            const loginModal = document.getElementById('loginModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const loginForm = document.getElementById('loginForm');
+            const loginError = document.getElementById('loginError');
+            const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+
+            const memberView = document.getElementById('memberView');
+            const backToHomeBtn = document.getElementById('backToHomeBtn');
+            const mvMemberCount = document.getElementById('mvMemberCount');
+            const refreshMembersBtn = document.getElementById('refreshMembersBtn');
+            const mvAuthBtn = document.getElementById('mvAuthBtn');
+            const mvErrorBox = document.getElementById('mvErrorBox');
+            const mvErrorText = document.getElementById('mvErrorText');
+            const retryMembersBtn = document.getElementById('retryMembersBtn');
+            const memberSearch = document.getElementById('memberSearch');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            const adminToolbar = document.getElementById('adminToolbar');
+            const openAddMemberBtn = document.getElementById('openAddMemberBtn');
+            const mvInfoBar = document.getElementById('mvInfoBar');
+            const leadersSection = document.getElementById('leadersSection');
+            const leadersCount = document.getElementById('leadersCount');
+            const leadersGrid = document.getElementById('leadersGrid');
+            const membersSection = document.getElementById('membersSection');
+            const regularCount = document.getElementById('regularCount');
+            const membersList = document.getElementById('membersList');
+
+            const memberModal = document.getElementById('memberModal');
+            const closeMemberModalBtn = document.getElementById('closeMemberModalBtn');
+            const memberModalTitle = document.getElementById('memberModalTitle');
+            const mmPreview = document.getElementById('mmPreview');
+            const mmDisplayId = document.getElementById('mmDisplayId');
+            const mmCopyIdBtn = document.getElementById('mmCopyIdBtn');
+            const mmAdminWaSlot = document.getElementById('mmAdminWaSlot');
+            const mmEditContainer = document.getElementById('mmEditContainer');
+            const editMemberForm = document.getElementById('editMemberForm');
+            const editNameInput = document.getElementById('editNameInput');
+            const editGameIdInput = document.getElementById('editGameIdInput');
+            const editAvatarFile = document.getElementById('editAvatarFile');
+            const editBannerFile = document.getElementById('editBannerFile');
+            const removeAvatarBtn = document.getElementById('removeAvatarBtn');
+            const removeBannerBtn = document.getElementById('removeBannerBtn');
+            const adminOnlyFields = document.getElementById('adminOnlyFields');
+            const editUsernameInput = document.getElementById('editUsernameInput');
+            const editSortInput = document.getElementById('editSortInput');
+            const editRoleSelect = document.getElementById('editRoleSelect');
+            const editNoteInput = document.getElementById('editNoteInput');
+            const editWaInput = document.getElementById('editWaInput');
+            const deleteMemberBtn = document.getElementById('deleteMemberBtn');
+            const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+            const saveMemberBtn = document.getElementById('saveMemberBtn');
+
+            const addMemberModal = document.getElementById('addMemberModal');
+            const closeAddMemberModalBtn = document.getElementById('closeAddMemberModalBtn');
+            const addMemberForm = document.getElementById('addMemberForm');
+            const addMemberError = document.getElementById('addMemberError');
+            const addMemberSubmitBtn = document.getElementById('addMemberSubmitBtn');
+
+            const toastEl = document.getElementById('toast');
+
+            /* =========================================================
+               3. UTILITAS KEAMANAN, FORMAT & GAMBAR
+            ========================================================= */
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function safeImageUrl(url) {
+                const raw = String(url || '').trim();
+                if (/^https?:\/\//i.test(raw) || raw.startsWith('data:image/')) {
+                    return raw;
+                }
+                return '';
+            }
+
+            function getInitials(name) {
+                const cleaned = String(name || '')
+                    .replace(/^[^\p{L}\p{N}]+/u, '')
+                    .trim();
+                if (!cleaned) return 'VM';
+                const parts = cleaned.split(/[•\s—\-]+/).filter(Boolean);
+                if (parts.length >= 2) {
+                    return (Array.from(parts[0])[0] + Array.from(parts[1])[0]).toUpperCase();
+                }
+                return Array.from(cleaned).slice(0, 2).join('').toUpperCase();
+            }
+
+            function sortNameKey(name) {
+                return String(name || '').replace(/^[^\p{L}\p{N}]+/u, '').trim().toLowerCase();
+            }
+
+            function slugUsername(name) {
+                return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            }
+
+            function normalizeWaLink(wa) {
+                const raw = String(wa || '').trim();
+                if (!raw || raw.toUpperCase() === 'OFF') return '';
+                let digits = raw.replace(/[^0-9]/g, '');
+                if (digits.length < 8) return '';
+                if (digits.startsWith('0')) {
+                    digits = '62' + digits.slice(1);
+                }
+                return 'https://wa.me/' + digits;
+            }
+
+            function copyTextFallback(text, label) {
+                if (!text || text === '-') return;
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast((label || 'Teks') + ' disalin: ' + text);
+                } catch (e) {
+                    showToast('Gagal menyalin otomatis.');
+                }
+            }
+
+            function showToast(message) {
+                toastEl.textContent = message;
+                toastEl.classList.add('show');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.remove('show');
+                }, 2800);
+            }
+
+            function isAdmin() {
+                return Boolean(currentMember && currentMember.role === 'admin');
+            }
+
+            function canEditMember(m) {
+                if (!currentUser || !m) return false;
+                if (isAdmin()) return true;
+                return Boolean(m.user_id && m.user_id === currentUser.id);
+            }
+
+            function extractStoragePath(url) {
+                const raw = String(url || '');
+                const marker = '/storage/v1/object/public/' + STORAGE_BUCKET + '/';
+                const idx = raw.indexOf(marker);
+                if (idx === -1) return null;
+                return raw.slice(idx + marker.length).split('?')[0];
+            }
+
+            async function compressImageToBlob(file, maxW, maxH, quality) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            let w = img.width;
+                            let h = img.height;
+                            const ratio = Math.min(maxW / w, maxH / h, 1);
+                            w = Math.round(w * ratio);
+                            h = Math.round(h * ratio);
+                            const c = document.createElement('canvas');
+                            c.width = w;
+                            c.height = h;
+                            const ctx = c.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            c.toBlob(
+                                (blob) => {
+                                    if (!blob) return reject(new Error('Gagal mengompres gambar.'));
+                                    resolve({ blob: blob, dataUrl: c.toDataURL('image/jpeg', quality) });
+                                },
+                                'image/jpeg',
+                                quality
+                            );
+                        };
+                        img.onerror = () => reject(new Error('Format gambar tidak valid.'));
+                        img.src = ev.target.result;
+                    };
+                    reader.onerror = () => reject(new Error('Gagal membaca file.'));
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            async function uploadToStorage(member, file, kind, maxW, maxH) {
+                const compressed = await compressImageToBlob(file, maxW, maxH, 0.78);
+                const folder = member.user_id ? member.user_id : ('members/' + member.id);
+                const path = folder + '/' + kind + '-' + Date.now() + '.jpg';
+                const { error } = await supabaseClient.storage
+                    .from(STORAGE_BUCKET)
+                    .upload(path, compressed.blob, { contentType: 'image/jpeg', upsert: true });
+                if (error) throw error;
+                const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+                return data.publicUrl;
+            }
+
+            async function removeOldStorageFile(url) {
+                try {
+                    const oldPath = extractStoragePath(url);
+                    if (!oldPath) return;
+                    await supabaseClient.storage.from(STORAGE_BUCKET).remove([oldPath]);
+                } catch (e) {
+                    /* Best-effort cleanup */
+                }
+            }
+
+            /* =========================================================
+               4. SUPABASE DATA FETCHING
+            ========================================================= */
+            async function fetchCurrentMemberProfile() {
+                currentMember = null;
+                if (!supabaseClient || !currentUser) return null;
+                const { data, error } = await supabaseClient
+                    .from('members')
+                    .select('*')
+                    .eq('user_id', currentUser.id)
+                    .maybeSingle();
+                if (error) {
+                    console.error('Gagal mengambil profil:', error.message);
+                    return null;
+                }
+                currentMember = data || null;
+                return currentMember;
+            }
+
+            async function fetchAdminContacts() {
+                contactsMap = {};
+                if (!supabaseClient || !isAdmin()) return;
+                const { data, error } = await supabaseClient
+                    .from('member_contacts')
+                    .select('member_id, whatsapp');
+                if (error) {
+                    console.error('Gagal mengambil kontak:', error.message);
+                    return;
+                }
+                (data || []).forEach((row) => {
+                    contactsMap[row.member_id] = row.whatsapp || '';
+                });
+            }
+
+            async function loadMembersFromSupabase() {
+                if (!supabaseClient) {
+                    mvErrorText.textContent = 'SDK Supabase gagal dimuat. Periksa koneksi internet lalu coba lagi.';
+                    mvErrorBox.classList.add('show');
+                    mvMemberCount.textContent = 'Offline';
+                    return;
+                }
+
+                isLoadingMembers = true;
+                mvErrorBox.classList.remove('show');
+                mvMemberCount.textContent = 'Memuat...';
+                membersList.innerHTML = '<div class="empty-state">Memuat data member dari Supabase...</div>';
+
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('members')
+                        .select('*')
+                        .order('sort_order', { ascending: true })
+                        .order('display_name', { ascending: true });
+
+                    if (error) throw error;
+                    members = Array.isArray(data) ? data : [];
+
+                    if (isAdmin()) {
+                        await fetchAdminContacts();
+                    } else {
+                        contactsMap = {};
+                    }
+                } catch (err) {
+                    mvErrorText.textContent = 'Gagal memuat data member: ' + (err.message || 'Kesalahan jaringan');
+                    mvErrorBox.classList.add('show');
+                    members = [];
+                } finally {
+                    isLoadingMembers = false;
+                    updateAuthUI();
+                    renderMemberView();
+                }
+            }
+
+            /* =========================================================
+               5. UPDATE UI AUTH (DRAWER & MEMBER VIEW)
+            ========================================================= */
+            function updateAuthUI() {
+                if (currentUser) {
+                    const displayLabel = currentMember ? currentMember.username : (currentUser.email || 'user').split('@')[0];
+                    const roleText = isAdmin() ? 'ADMIN' : 'MEMBER';
+                    const myProfileBtn = currentMember
+                        ? '<button id="openMyProfileBtn" type="button" class="drawer-link" style="justify-content:center;">Profil Saya</button>'
+                        : '';
+                    drawerFooter.innerHTML =
+                        '<div class="drawer-account-box">' +
+                            '<span class="drawer-account-name">' + escapeHtml(displayLabel) + '</span>' +
+                            '<span class="drawer-role-badge ' + (isAdmin() ? 'admin' : '') + '">' + roleText + '</span>' +
+                        '</div>' +
+                        myProfileBtn +
+                        '<button id="logoutBtn" type="button">Logout</button>';
+
+                    const myProfEl = document.getElementById('openMyProfileBtn');
+                    if (myProfEl) {
+                        myProfEl.addEventListener('click', () => {
+                            openMemberView();
+                            openMemberModal(currentMember.id);
+                        });
+                    }
+                    document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+                    mvAuthBtn.textContent = isAdmin() ? 'ADMIN' : displayLabel;
+                    mvAuthBtn.classList.toggle('is-admin', isAdmin());
+                } else {
+                    drawerFooter.innerHTML = '<button id="openLoginBtn" type="button">Login</button>';
+                    document.getElementById('openLoginBtn').addEventListener('click', openLogin);
+
+                    mvAuthBtn.textContent = 'Login';
+                    mvAuthBtn.classList.remove('is-admin');
+                }
+
+                adminToolbar.classList.toggle('show', isAdmin());
+                mvInfoBar.textContent = isAdmin()
+                    ? 'Mode Admin aktif — klik kartu untuk edit data, ID, WA, tag, note, hapus foto, atau hapus member.'
+                    : currentUser
+                        ? 'Login sebagai member — klik kartu kamu sendiri untuk mengubah nickname, ID Game, foto profil, atau banner.'
+                        : 'Klik kartu member untuk melihat detail profil.';
+            }
+
+            async function handleLogout() {
+                try {
+                    if (supabaseClient) await supabaseClient.auth.signOut();
+                } catch (e) {
+                    /* ignore */
+                }
+                currentUser = null;
+                currentMember = null;
+                contactsMap = {};
+                updateAuthUI();
+                closeDrawer();
+                renderMemberView();
+                showToast('Berhasil logout.');
+            }
+
+            /* =========================================================
+               6. RENDER HALAMAN MEMBER
+            ========================================================= */
+            function buildRoleTagHtml(tag) {
+                const cls = tag === 'Ketua' ? 'ketua' : tag === 'Wakil' ? 'wakil' : 'member';
+                return '<span class="role-tag ' + cls + '">' + escapeHtml(tag || 'Member') + '</span>';
+            }
+
+            function buildNoteHtml(note) {
+                const n = String(note || '').trim();
+                if (!n) return '';
+                return '<span class="note-pill">' + escapeHtml(n) + '</span>';
+            }
+
+            function renderMemberView() {
+                if (isLoadingMembers) return;
+                mvMemberCount.textContent = members.length + ' Member';
+
+                const q = searchQuery.trim().toLowerCase();
+                const filtered = members.filter((m) => {
+                    if (!q) return true;
+                    return (
+                        String(m.display_name || '').toLowerCase().includes(q) ||
+                        String(m.game_id || '').toLowerCase().includes(q) ||
+                        String(m.username || '').toLowerCase().includes(q) ||
+                        String(m.tag || '').toLowerCase().includes(q) ||
+                        String(m.note || '').toLowerCase().includes(q)
+                    );
+                });
+
+                const leaders = filtered
+                    .filter((m) => m.tag === 'Ketua' || m.tag === 'Wakil')
+                    .sort((a, b) => {
+                        const order = { 'Ketua': 0, 'Wakil': 1 };
+                        const diff = (order[a.tag] ?? 2) - (order[b.tag] ?? 2);
+                        if (diff !== 0) return diff;
+                        const sDiff = (a.sort_order ?? 100) - (b.sort_order ?? 100);
+                        if (sDiff !== 0) return sDiff;
+                        return sortNameKey(a.display_name).localeCompare(sortNameKey(b.display_name), 'id');
+                    });
+
+                const regulars = filtered
+                    .filter((m) => m.tag !== 'Ketua' && m.tag !== 'Wakil')
+                    .sort((a, b) => sortNameKey(a.display_name).localeCompare(sortNameKey(b.display_name), 'id'));
+
+                const showLeaders = (activeFilter === 'all' || activeFilter === 'pengurus');
+                const showRegulars = (activeFilter === 'all' || activeFilter === 'member');
+
+                /* Pengurus (Ketua & Wakil) */
+                leadersSection.style.display = (showLeaders && leaders.length > 0) ? 'block' : 'none';
+                leadersCount.textContent = leaders.length;
+                leadersGrid.innerHTML = leaders.map((m) => {
+                    const roleCls = m.tag === 'Ketua' ? 'role-ketua' : 'role-wakil';
+                    const av = safeImageUrl(m.avatar_url);
+                    const bn = safeImageUrl(m.banner_url);
+                    const avatarInner = av
+                        ? '<img src="' + escapeHtml(av) + '" alt="' + escapeHtml(m.display_name) + '" loading="lazy">'
+                        : escapeHtml(getInitials(m.display_name));
+                    const bannerStyle = bn
+                        ? ' style="background-image: linear-gradient(180deg, rgba(10,10,14,0.28) 0%, rgba(9,9,12,0.88) 100%), url(\'' + escapeHtml(bn) + '\');"'
+                        : '';
+                    return (
+                        '<button type="button" class="leader-card ' + roleCls + '" data-member-id="' + escapeHtml(m.id) + '">' +
+                            '<div class="leader-top-row">' +
+                                '<div class="leader-avatar">' + avatarInner + '</div>' +
+                                '<div class="leader-tags">' + buildRoleTagHtml(m.tag) + buildNoteHtml(m.note) + '</div>' +
+                            '</div>' +
+                            '<div class="leader-banner"' + bannerStyle + '>' +
+                                '<div class="leader-name">' + escapeHtml(m.display_name) + '</div>' +
+                                '<div class="leader-id">ID: ' + escapeHtml(m.game_id || '-') + '</div>' +
+                            '</div>' +
+                        '</button>'
+                    );
+                }).join('');
+
+                /* Daftar Member */
+                membersSection.style.display = showRegulars ? 'block' : 'none';
+                regularCount.textContent = regulars.length;
+                if (regulars.length === 0) {
+                    membersList.innerHTML = '<div class="empty-state">' +
+                        (members.length === 0 ? 'Belum ada data member di database.' : 'Tidak ada member yang cocok dengan pencarian.') +
+                    '</div>';
+                } else {
+                    membersList.innerHTML = regulars.map((m) => {
+                        const av = safeImageUrl(m.avatar_url);
+                        const bn = safeImageUrl(m.banner_url);
+                        const avatarInner = av
+                            ? '<img src="' + escapeHtml(av) + '" alt="' + escapeHtml(m.display_name) + '" loading="lazy">'
+                            : escapeHtml(getInitials(m.display_name));
+                        const bannerStyle = bn
+                            ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.78) 0%, rgba(16,16,22,0.6) 60%, rgba(12,12,16,0.86) 100%), url(\'' + escapeHtml(bn) + '\');"'
+                            : '';
+                        const editIcon = canEditMember(m)
+                            ? '<span class="member-edit-icon" aria-hidden="true">' +
+                                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+                                    '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>' +
+                                '</svg>' +
+                              '</span>'
+                            : '<span class="member-edit-icon" aria-hidden="true">&rsaquo;</span>';
+                        return (
+                            '<button type="button" class="member-card" data-member-id="' + escapeHtml(m.id) + '">' +
+                                '<div class="member-tag-row">' + buildRoleTagHtml(m.tag) + buildNoteHtml(m.note) + '</div>' +
+                                '<div class="member-avatar">' + avatarInner + '</div>' +
+                                '<div class="member-banner"' + bannerStyle + '>' +
+                                    '<div class="member-name">' + escapeHtml(m.display_name) + '</div>' +
+                                    '<div class="member-id">ID: ' + escapeHtml(m.game_id || '-') + '</div>' +
+                                    editIcon +
+                                '</div>' +
+                            '</button>'
+                        );
+                    }).join('');
+                }
+
+                document.querySelectorAll('[data-member-id]').forEach((card) => {
+                    card.addEventListener('click', () => {
+                        openMemberModal(card.getAttribute('data-member-id'));
+                    });
+                });
+            }
+
+            /* =========================================================
+               7. MODAL DETAIL & EDIT PROFIL (#memberModal)
+            ========================================================= */
+            function updateModalPreview(m) {
+                const editable = canEditMember(m);
+                const nameVal = editable ? (editNameInput.value.trim() || m.display_name) : m.display_name;
+                const idVal = editable ? (editGameIdInput.value.trim() || '-') : (m.game_id || '-');
+                const tagVal = isAdmin() ? editRoleSelect.value : m.tag;
+                const noteVal = isAdmin() ? editNoteInput.value.trim() : (m.note || '');
+
+                const av = safeImageUrl(draftAvatarPreview);
+                const bn = safeImageUrl(draftBannerPreview);
+
+                const avatarInner = av
+                    ? '<img src="' + escapeHtml(av) + '" alt="' + escapeHtml(nameVal) + '">'
+                    : escapeHtml(getInitials(nameVal));
+                const bannerStyle = bn
+                    ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.78) 0%, rgba(16,16,22,0.6) 60%, rgba(12,12,16,0.86) 100%), url(\'' + escapeHtml(bn) + '\');"'
+                    : '';
+
+                mmPreview.innerHTML =
+                    '<div class="member-card" style="cursor:default;">' +
+                        '<div class="member-tag-row">' + buildRoleTagHtml(tagVal) + buildNoteHtml(noteVal) + '</div>' +
+                        '<div class="member-avatar">' + avatarInner + '</div>' +
+                        '<div class="member-banner"' + bannerStyle + '>' +
+                            '<div class="member-name">' + escapeHtml(nameVal) + '</div>' +
+                            '<div class="member-id">ID: ' + escapeHtml(idVal) + '</div>' +
+                        '</div>' +
+                    '</div>';
+
+                removeAvatarBtn.disabled = !av;
+                removeBannerBtn.disabled = !bn;
+            }
+
+            function renderAdminWaSlot(m) {
+                if (!isAdmin()) {
+                    mmAdminWaSlot.innerHTML = '';
+                    return;
+                }
+                const waText = String(contactsMap[m.id] || '').trim() || 'Belum diisi';
+                const waLink = normalizeWaLink(waText);
+                const chatBtnHtml = waLink
+                    ? '<a href="' + escapeHtml(waLink) + '" target="_blank" rel="noopener noreferrer" class="mm-mini-btn wa">Chat WA</a>'
+                    : '';
+                const copyBtnHtml = waLink
+                    ? '<button type="button" id="mmCopyWaBtn" class="mm-mini-btn">Salin WA</button>'
+                    : '';
+
+                mmAdminWaSlot.innerHTML =
+                    '<div class="mm-wa-box">' +
+                        '<div class="mm-wa-head">No. WhatsApp (Hanya Admin)</div>' +
+                        '<div class="mm-wa-actions">' +
+                            '<span class="mm-copy-val">' + escapeHtml(waText) + '</span>' +
+                            '<div style="display:flex;gap:6px;">' + copyBtnHtml + chatBtnHtml + '</div>' +
+                        '</div>' +
+                    '</div>';
+
+                const copyWaBtn = document.getElementById('mmCopyWaBtn');
+                if (copyWaBtn) {
+                    copyWaBtn.addEventListener('click', () => copyTextFallback(waText, 'No. WA'));
+                }
+            }
+
+            function resetDeleteState() {
+                deleteConfirming = false;
+                if (deleteTimer) clearTimeout(deleteTimer);
+                deleteMemberBtn.textContent = 'Hapus Member';
+                deleteMemberBtn.classList.remove('confirming');
+                cancelDeleteBtn.style.display = 'none';
+            }
+
+            function openMemberModal(id) {
+                const m = members.find((item) => item.id === id);
+                if (!m) return;
+                selectedMemberId = m.id;
+                draftAvatarFile = null;
+                draftBannerFile = null;
+                draftAvatarPreview = m.avatar_url || '';
+                draftBannerPreview = m.banner_url || '';
+                removeAvatarFlag = false;
+                removeBannerFlag = false;
+                resetDeleteState();
+
+                mmDisplayId.textContent = m.game_id || '-';
+                editNameInput.value = m.display_name || '';
+                editGameIdInput.value = m.game_id || '';
+                editUsernameInput.value = m.username || '';
+                editSortInput.value = m.sort_order ?? 100;
+                editRoleSelect.value = m.tag || 'Member';
+                editNoteInput.value = m.note || '';
+                editWaInput.value = isAdmin() ? (contactsMap[m.id] || '') : '';
+
+                renderAdminWaSlot(m);
+
+                const editable = canEditMember(m);
+                memberModalTitle.textContent = editable ? 'Edit Profil' : 'Detail Member';
+                mmEditContainer.style.display = editable ? 'block' : 'none';
+                adminOnlyFields.style.display = isAdmin() ? 'block' : 'none';
+
+                updateModalPreview(m);
+                memberModal.classList.add('open');
+            }
+
+            function closeMemberModal() {
+                memberModal.classList.remove('open');
+                selectedMemberId = null;
+                resetDeleteState();
+            }
+
+            [editNameInput, editGameIdInput, editRoleSelect, editNoteInput].forEach((el) => {
+                el.addEventListener('input', () => {
+                    const m = members.find((item) => item.id === selectedMemberId);
+                    if (m) updateModalPreview(m);
+                });
+                el.addEventListener('change', () => {
+                    const m = members.find((item) => item.id === selectedMemberId);
+                    if (m) updateModalPreview(m);
+                });
+            });
+
+            editAvatarFile.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                e.target.value = '';
+                if (!file) return;
+                try {
+                    const res = await compressImageToBlob(file, 400, 400, 0.78);
+                    draftAvatarFile = file;
+                    draftAvatarPreview = res.dataUrl;
+                    removeAvatarFlag = false;
+                    const m = members.find((item) => item.id === selectedMemberId);
+                    if (m) updateModalPreview(m);
+                    showToast('Foto profil siap diupload saat disimpan.');
+                } catch (err) {
+                    showToast(err.message || 'Gagal memproses foto.');
+                }
+            });
+
+            editBannerFile.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                e.target.value = '';
+                if (!file) return;
+                try {
+                    const res = await compressImageToBlob(file, 900, 360, 0.78);
+                    draftBannerFile = file;
+                    draftBannerPreview = res.dataUrl;
+                    removeBannerFlag = false;
+                    const m = members.find((item) => item.id === selectedMemberId);
+                    if (m) updateModalPreview(m);
+                    showToast('Banner siap diupload saat disimpan.');
+                } catch (err) {
+                    showToast(err.message || 'Gagal memproses banner.');
+                }
+            });
+
+            removeAvatarBtn.addEventListener('click', () => {
+                draftAvatarFile = null;
+                draftAvatarPreview = '';
+                removeAvatarFlag = true;
+                const m = members.find((item) => item.id === selectedMemberId);
+                if (m) updateModalPreview(m);
+                showToast('Foto profil ditandai untuk dihapus.');
+            });
+
+            removeBannerBtn.addEventListener('click', () => {
+                draftBannerFile = null;
+                draftBannerPreview = '';
+                removeBannerFlag = true;
+                const m = members.find((item) => item.id === selectedMemberId);
+                if (m) updateModalPreview(m);
+                showToast('Banner ditandai untuk dihapus.');
+            });
+
+            mmCopyIdBtn.addEventListener('click', () => {
+                copyTextFallback(mmDisplayId.textContent.trim(), 'ID Game');
+            });
+
+            editMemberForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!supabaseClient) return;
+                const m = members.find((item) => item.id === selectedMemberId);
+                if (!m || !canEditMember(m)) return;
+
+                const newName = editNameInput.value.trim();
+                if (!newName) {
+                    showToast('Nickname Game wajib diisi.');
+                    return;
+                }
+
+                saveMemberBtn.disabled = true;
+                saveMemberBtn.textContent = 'Menyimpan...';
+
+                try {
+                    let newAvatarUrl = m.avatar_url || null;
+                    let newBannerUrl = m.banner_url || null;
+
+                    if (draftAvatarFile) {
+                        const uploaded = await uploadToStorage(m, draftAvatarFile, 'avatar', 400, 400);
+                        if (m.avatar_url) await removeOldStorageFile(m.avatar_url);
+                        newAvatarUrl = uploaded;
+                    } else if (removeAvatarFlag && m.avatar_url) {
+                        await removeOldStorageFile(m.avatar_url);
+                        newAvatarUrl = null;
+                    }
+
+                    if (draftBannerFile) {
+                        const uploaded = await uploadToStorage(m, draftBannerFile, 'banner', 900, 360);
+                        if (m.banner_url) await removeOldStorageFile(m.banner_url);
+                        newBannerUrl = uploaded;
+                    } else if (removeBannerFlag && m.banner_url) {
+                        await removeOldStorageFile(m.banner_url);
+                        newBannerUrl = null;
+                    }
+
+                    const payload = {
+                        display_name: newName,
+                        game_id: editGameIdInput.value.trim() || null,
+                        avatar_url: newAvatarUrl,
+                        banner_url: newBannerUrl
+                    };
+
+                    if (isAdmin()) {
+                        const newU = slugUsername(editUsernameInput.value.trim());
+                        if (newU) payload.username = newU;
+                        payload.tag = editRoleSelect.value;
+                        payload.note = editNoteInput.value.trim();
+                        payload.sort_order = Number(editSortInput.value) || 100;
+                    }
+
+                    const { error } = await supabaseClient
+                        .from('members')
+                        .update(payload)
+                        .eq('id', m.id);
+                    if (error) throw error;
+
+                    if (isAdmin()) {
+                        const waVal = editWaInput.value.trim();
+                        if (waVal) {
+                            const { error: waErr } = await supabaseClient
+                                .from('member_contacts')
+                                .upsert({ member_id: m.id, whatsapp: waVal });
+                            if (waErr) throw waErr;
+                            contactsMap[m.id] = waVal;
+                        } else {
+                            await supabaseClient
+                                .from('member_contacts')
+                                .delete()
+                                .eq('member_id', m.id);
+                            delete contactsMap[m.id];
+                        }
+                    }
+
+                    await loadMembersFromSupabase();
+                    closeMemberModal();
+                    showToast('Perubahan profil "' + newName + '" tersimpan.');
+                } catch (err) {
+                    showToast('Gagal menyimpan: ' + (err.message || 'Kesalahan server'));
+                } finally {
+                    saveMemberBtn.disabled = false;
+                    saveMemberBtn.textContent = 'Simpan Perubahan';
+                }
+            });
+
+            deleteMemberBtn.addEventListener('click', async () => {
+                if (!isAdmin() || !selectedMemberId || !supabaseClient) return;
+                if (!deleteConfirming) {
+                    deleteConfirming = true;
+                    deleteMemberBtn.textContent = 'Yakin Hapus?';
+                    deleteMemberBtn.classList.add('confirming');
+                    cancelDeleteBtn.style.display = 'inline-block';
+                    deleteTimer = setTimeout(resetDeleteState, 4000);
+                    return;
+                }
+
+                const target = members.find((item) => item.id === selectedMemberId);
+                try {
+                    if (target && target.avatar_url) await removeOldStorageFile(target.avatar_url);
+                    if (target && target.banner_url) await removeOldStorageFile(target.banner_url);
+                    const { error } = await supabaseClient
+                        .from('members')
+                        .delete()
+                        .eq('id', selectedMemberId);
+                    if (error) throw error;
+                    delete contactsMap[selectedMemberId];
+                    await loadMembersFromSupabase();
+                    closeMemberModal();
+                    showToast('Member "' + (target ? target.display_name : '') + '" dihapus.');
+                } catch (err) {
+                    showToast('Gagal menghapus: ' + (err.message || 'Kesalahan server'));
+                    resetDeleteState();
+                }
+            });
+
+            cancelDeleteBtn.addEventListener('click', resetDeleteState);
+            closeMemberModalBtn.addEventListener('click', closeMemberModal);
+            memberModal.addEventListener('click', (e) => {
+                if (e.target === memberModal) closeMemberModal();
+            });
+
+            /* =========================================================
+               8. MODAL TAMBAH MEMBER BARU (#addMemberModal — ADMIN)
+            ========================================================= */
+            function openAddMemberModal() {
+                if (!isAdmin()) return;
+                addMemberForm.reset();
+                document.getElementById('addSortInput').value = '100';
+                addMemberError.classList.remove('show');
+                addMemberError.textContent = '';
+                addMemberModal.classList.add('open');
+            }
+
+            function closeAddMemberModal() {
+                addMemberModal.classList.remove('open');
+            }
+
+            openAddMemberBtn.addEventListener('click', openAddMemberModal);
+            closeAddMemberModalBtn.addEventListener('click', closeAddMemberModal);
+            addMemberModal.addEventListener('click', (e) => {
+                if (e.target === addMemberModal) closeAddMemberModal();
+            });
+
+            addMemberForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!isAdmin() || !supabaseClient) return;
+
+                const display_name = document.getElementById('addNameInput').value.trim();
+                const username = slugUsername(document.getElementById('addUsernameInput').value.trim());
+                const game_id = document.getElementById('addGameIdInput').value.trim() || null;
+                const tag = document.getElementById('addRoleSelect').value;
+                const note = document.getElementById('addNoteInput').value.trim();
+                const whatsapp = document.getElementById('addWaInput').value.trim();
+                const sort_order = Number(document.getElementById('addSortInput').value) || 100;
+
+                if (!display_name || !username) {
+                    addMemberError.textContent = 'Nickname Game dan Username Login (huruf/angka) wajib diisi.';
+                    addMemberError.classList.add('show');
+                    return;
+                }
+
+                addMemberSubmitBtn.disabled = true;
+                addMemberSubmitBtn.textContent = 'Menambahkan...';
+                addMemberError.classList.remove('show');
+
+                try {
+                    const { data: inserted, error } = await supabaseClient
+                        .from('members')
+                        .insert({
+                            username: username,
+                            display_name: display_name,
+                            game_id: game_id,
+                            role: 'member',
+                            tag: tag,
+                            note: note,
+                            sort_order: sort_order
+                        })
+                        .select()
+                        .single();
+                    if (error) throw error;
+
+                    if (whatsapp && inserted && inserted.id) {
+                        const { error: waErr } = await supabaseClient
+                            .from('member_contacts')
+                            .insert({ member_id: inserted.id, whatsapp: whatsapp });
+                        if (waErr) throw waErr;
+                        contactsMap[inserted.id] = whatsapp;
+                    }
+
+                    await loadMembersFromSupabase();
+                    closeAddMemberModal();
+                    showToast('Member "' + display_name + '" berhasil ditambahkan.');
+                } catch (err) {
+                    addMemberError.textContent = err.message || 'Gagal menambah member (cek apakah username sudah dipakai).';
+                    addMemberError.classList.add('show');
+                } finally {
+                    addMemberSubmitBtn.disabled = false;
+                    addMemberSubmitBtn.textContent = 'Tambahkan Member';
+                }
+            });
+
+            /* =========================================================
+               9. NAVIGASI, DRAWER, LOGIN & SEARCH
+            ========================================================= */
+            function openDrawer() {
+                navDrawer.classList.add('open');
+                drawerBackdrop.classList.add('open');
+                navDrawer.setAttribute('aria-hidden', 'false');
+                drawerBackdrop.setAttribute('aria-hidden', 'false');
+                menuBtn.setAttribute('aria-expanded', 'true');
+            }
+
+            function closeDrawer() {
+                navDrawer.classList.remove('open');
+                drawerBackdrop.classList.remove('open');
+                navDrawer.setAttribute('aria-hidden', 'true');
+                drawerBackdrop.setAttribute('aria-hidden', 'true');
+                menuBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            function openMemberView() {
+                closeDrawer();
+                homeView.style.display = 'none';
+                memberView.classList.add('active');
+                memberView.setAttribute('aria-hidden', 'false');
+                if (members.length === 0 && !isLoadingMembers) {
+                    loadMembersFromSupabase();
+                } else {
+                    renderMemberView();
+                }
+            }
+
+            function closeMemberView() {
+                memberView.classList.remove('active');
+                memberView.setAttribute('aria-hidden', 'true');
+                homeView.style.display = 'flex';
+            }
+
+            function openLogin() {
+                closeDrawer();
+                loginError.classList.remove('show');
+                loginError.textContent = '';
+                loginModal.classList.add('open');
+            }
+
+            function closeLogin() {
+                loginModal.classList.remove('open');
+            }
+
+            menuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openDrawer();
+            });
+            closeDrawerBtn.addEventListener('click', closeDrawer);
+            drawerBackdrop.addEventListener('click', closeDrawer);
+            backToHomeBtn.addEventListener('click', closeMemberView);
+            refreshMembersBtn.addEventListener('click', loadMembersFromSupabase);
+            retryMembersBtn.addEventListener('click', loadMembersFromSupabase);
+
+            mvAuthBtn.addEventListener('click', () => {
+                if (currentUser) {
+                    openDrawer();
+                } else {
+                    openLogin();
+                }
+            });
+
+            closeModalBtn.addEventListener('click', closeLogin);
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) closeLogin();
+            });
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!supabaseClient) {
+                    loginError.textContent = 'Supabase SDK gagal dimuat.';
+                    loginError.classList.add('show');
+                    return;
+                }
+
+                const rawUser = document.getElementById('loginUsername').value.trim().toLowerCase();
+                const password = document.getElementById('loginPassword').value;
+                if (!rawUser || !password) {
+                    loginError.textContent = 'Username dan Password wajib diisi.';
+                    loginError.classList.add('show');
+                    return;
+                }
+
+                const email = rawUser.includes('@') ? rawUser : (rawUser + '@' + AUTH_EMAIL_DOMAIN);
+
+                loginSubmitBtn.disabled = true;
+                loginSubmitBtn.textContent = 'Memproses...';
+                loginError.classList.remove('show');
+
+                try {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+
+                    currentUser = data.user;
+                    await fetchCurrentMemberProfile();
+                    await loadMembersFromSupabase();
+                    loginForm.reset();
+                    closeLogin();
+
+                    if (!currentMember) {
+                        showToast('Login berhasil, tetapi akun belum tertaut ke profil member.');
+                    } else {
+                        showToast('Login berhasil sebagai ' + currentMember.display_name + ' (' + currentMember.role.toUpperCase() + ')');
+                    }
+                } catch (err) {
+                    loginError.textContent = err.message === 'Invalid login credentials'
+                        ? 'Username atau password salah.'
+                        : (err.message || 'Gagal login.');
+                    loginError.classList.add('show');
+                } finally {
+                    loginSubmitBtn.disabled = false;
+                    loginSubmitBtn.textContent = 'Login';
+                }
+            });
+
+            document.querySelectorAll('[data-menu]').forEach((el) => {
+                el.addEventListener('click', (e) => {
+                    const name = el.getAttribute('data-menu');
+                    if (el.tagName === 'A') e.preventDefault();
+                    closeDrawer();
+                    if (name === 'Beranda') {
+                        closeMemberView();
+                    } else if (name === 'Member') {
+                        openMemberView();
+                    } else if (name === 'TikTok' || name === 'WhatsApp') {
+                        showToast('Link belum diatur.');
+                    } else {
+                        showToast('Halaman "' + name + '" akan segera hadir.');
+                    }
+                });
+            });
+
+            memberSearch.addEventListener('input', () => {
+                searchQuery = memberSearch.value;
+                clearSearchBtn.classList.toggle('show', searchQuery.length > 0);
+                renderMemberView();
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                memberSearch.value = '';
+                searchQuery = '';
+                clearSearchBtn.classList.remove('show');
+                renderMemberView();
+                memberSearch.focus();
+            });
+
+            document.querySelectorAll('.filter-chip').forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-chip').forEach((c) => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    activeFilter = chip.getAttribute('data-filter');
+                    renderMemberView();
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeDrawer();
+                    closeLogin();
+                    closeMemberModal();
+                    closeAddMemberModal();
+                }
+            });
+
+            /* =========================================================
+               10. INISIALISASI SESI SUPABASE
+            ========================================================= */
+            async function initSupabase() {
+                if (!supabaseClient) {
+                    showToast('SDK Supabase gagal dimuat.');
+                    updateAuthUI();
+                    return;
+                }
+                try {
+                    const { data } = await supabaseClient.auth.getSession();
+                    if (data && data.session && data.session.user) {
+                        currentUser = data.session.user;
+                        await fetchCurrentMemberProfile();
+                    }
+                    supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+                        currentUser = (session && session.user) ? session.user : null;
+                        if (currentUser) {
+                            await fetchCurrentMemberProfile();
+                        } else {
+                            currentMember = null;
+                            contactsMap = {};
+                        }
+                        updateAuthUI();
+                    });
+                } catch (e) {
+                    console.error('Init session error:', e);
+                }
+                await loadMembersFromSupabase();
+            }
+
+            /* =========================================================
+               11. ANIMASI KELOPAK SAKURA
             ========================================================= */
             const STORAGE_KEY = 'voxm_members_v2';
             const INITIAL_MEMBERS = [
@@ -3069,6 +4233,7 @@
             resizeCanvas();
             createPetals();
             drawSakura();
+            initSupabase();
         });
     </script>
 </body>
