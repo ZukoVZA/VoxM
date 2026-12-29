@@ -2258,13 +2258,13 @@
                         <label for="addWaInput" class="form-label">No. WhatsApp</label>
                         <input id="addWaInput" type="text" class="form-input" placeholder="0812-xxxx">
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" id="addSortGroup" style="display: none;">
                         <label for="addSortInput" class="form-label">Urutan (Sort)</label>
                         <input id="addSortInput" type="number" class="form-input" value="100">
                     </div>
                 </div>
                 <p class="login-info">
-                    * Untuk login member, buat juga akunnya di Supabase Authentication &rarr; Users dengan email <strong>username@vox.mortis</strong>, lalu hubungkan User UID ke kolom <code>user_id</code>.
+                    * Untuk login member, buat akunnya lewat tombol <strong>Buat Akun</strong> di menu samping, lalu pilih card member ini.
                 </p>
                 <div id="addMemberError" class="inline-error"></div>
                 <button id="addMemberSubmitBtn" type="submit" class="btn-primary">Simpan Member</button>
@@ -2666,9 +2666,15 @@
                 resetConfirmStates();
             }
 
+            /* urutan manual hanya untuk Ketua & Wakil; member lain urut abjad */
+            document.getElementById('addTagSelect').addEventListener('change', (e) => {
+                document.getElementById('addSortGroup').style.display = e.target.value === 'Member' ? 'none' : '';
+            });
+
             function openAddMemberModal() {
                 if (!isAdmin()) return;
                 addMemberForm.reset();
+                document.getElementById('addSortGroup').style.display = 'none';
                 document.getElementById('addSortInput').value = '100';
                 addMemberError.classList.remove('show');
                 addMemberError.textContent = '';
@@ -2909,7 +2915,7 @@
                             photo('bn') + remove('bn', Boolean(bn), removeBannerConfirm) +
                         '</div>' +
                     '</div>' +
-                    ((profileEditMode && adminEditable)
+                    ((profileEditMode && adminEditable && (tagVal === 'Ketua' || tagVal === 'Wakil'))
                         ? '<div class="mm-sort-row"><span>Urutan: ' + escapeHtml(editSortInput.value) + '</span>' + pen('sort', true) + '</div>'
                         : '');
 
