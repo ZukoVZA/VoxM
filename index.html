@@ -3062,8 +3062,11 @@
             }
 
             async function fetchCurrentMemberProfile() {
-                currentMember = null;
-                if (!currentUser) return null;
+                if (!currentUser) {
+                    currentMember = null;
+                    return null;
+                }
+                if (currentMember && currentMember.user_id !== currentUser.id) currentMember = null;
                 try {
                     const client = await ensureSupabaseClient();
                     if (!client) return null;
@@ -3089,12 +3092,14 @@
                     const { data, error } = await client
                         .from('member_contacts')
                         .select('member_id, whatsapp');
-                    if (error) return;
+                    if (error) throw error;
                     (data || []).forEach((row) => {
                         memberContactsMap[row.member_id] = row.whatsapp || '';
                     });
                 } catch (e) {
                     memberContactsMap = {};
+                    console.warn('Gagal memuat kontak:', e);
+                    showToast('Gagal memuat nomor WA: ' + (e.message || 'error'));
                 }
             }
 
@@ -3393,7 +3398,8 @@
                     if (m.avatar_url && m.avatar_url !== nextAvatarUrl) fileLeft = !(await removeOldStorageFile(m.avatar_url));
                     if (m.banner_url && m.banner_url !== nextBannerUrl) fileLeft = !(await removeOldStorageFile(m.banner_url)) || fileLeft;
 
-                    if (canEditAdminFields(m)) {
+                    const waChanged = editWaInput.value.trim() !== String(memberContactsMap[m.id] || '').trim();
+                    if (canEditAdminFields(m) && waChanged) {
                         const waVal = editWaInput.value.trim();
                         if (waVal) {
                             const { error: waErr } = await client
@@ -3677,6 +3683,7 @@
                         currentUser = (session && session.user) ? session.user : null;
                         if (currentUser) {
                             await fetchCurrentMemberProfile();
+                            await fetchAdminContacts();
                         } else {
                             currentMember = null;
                             memberContactsMap = {};
