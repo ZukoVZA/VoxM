@@ -594,11 +594,127 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 12px 14px;
+            padding: 10px 12px;
             background: rgba(11, 11, 15, 0.94);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border-bottom: 1px solid rgba(230, 0, 18, 0.38);
+        }
+
+        .mv-header-left {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+        }
+
+        .mv-header-center {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .mv-header-actions {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mv-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 8px 11px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .mv-btn:hover,
+        .mv-btn:active {
+            border-color: var(--crimson-bright);
+            background: rgba(230, 0, 18, 0.18);
+        }
+
+        .mv-icon-btn {
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            padding: 0;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+        }
+
+        .mv-icon-btn:hover,
+        .mv-icon-btn:active {
+            border-color: var(--crimson-bright);
+            background: rgba(230, 0, 18, 0.22);
+            transform: scale(0.96);
+        }
+
+        .mv-icon-btn svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .mv-icon-btn-add {
+            background: linear-gradient(135deg, #b8000c, #e60012);
+            border-color: #ff4d5a;
+            box-shadow: 0 0 12px rgba(230, 0, 18, 0.42);
+        }
+
+        .mv-icon-btn-add:hover,
+        .mv-icon-btn-add:active {
+            background: linear-gradient(135deg, #d6000f, #ff1a2b);
+            border-color: #ff8089;
+        }
+
+        @keyframes mvSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .mv-icon-btn.spinning svg {
+            animation: mvSpin 0.8s linear infinite;
+        }
+
+        .mv-title {
+            font-weight: 800;
+            font-size: 0.9rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .mv-count-pill {
+            flex: 0 0 auto;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(230, 0, 18, 0.24);
+            border: 1px solid rgba(255, 26, 43, 0.5);
+            color: #fecaca;
+            font-size: 0.68rem;
+            font-weight: 800;
+            line-height: 1.25;
         }
 
         .mv-header-left {
@@ -790,169 +906,38 @@
         }
 
         /* =========================================================
-           6. KARTU MEMBER (LAPISAN SESUAI SKETSA)
+           6. KARTU MEMBER SERAGAM (UR RAINBOW / GOLD / BLUE)
         ========================================================= */
-        /* A. Pengurus — Menyamping 3 Kolom */
-        .leaders-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 8px;
-            margin-bottom: 22px;
+        @keyframes urRainbowFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
-        .leader-card {
-            position: relative;
-            width: 100%;
-            min-width: 0;
-            background: transparent;
-            border: none;
-            padding: 0;
-            text-align: left;
-            color: inherit;
-            cursor: pointer;
-            transition: transform 0.14s ease;
-        }
-
-        .leader-card:active {
-            transform: scale(0.98);
-        }
-
-        .leader-top-row {
-            position: relative;
-            z-index: 3;
-            display: flex;
-            align-items: flex-end;
-            gap: 4px;
-            padding-left: 5px;
-            margin-bottom: -16px;
-        }
-
-        .leader-avatar {
-            flex: 0 0 auto;
-            width: 40px;
-            height: 40px;
-            border-radius: 6px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(145deg, #b8000c, #520006);
-            border: 2px solid #e60012;
-            color: #ffffff;
-            font-weight: 800;
-            font-size: 0.74rem;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
-        }
-
-        .leader-card.role-ketua .leader-avatar {
-            border-color: #fbbf24;
-            box-shadow: 0 0 10px rgba(251, 191, 36, 0.42);
-        }
-
-        .leader-card.role-wakil .leader-avatar {
-            border-color: #38bdf8;
-        }
-
-        .leader-avatar img,
-        .member-avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .leader-tags {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 3px;
-            padding-bottom: 19px;
-            min-width: 0;
-        }
-
-        .leader-banner {
-            position: relative;
-            z-index: 1;
-            min-height: 62px;
-            border-radius: 6px;
-            overflow: hidden;
-            padding: 20px 6px 8px;
-            background:
-                linear-gradient(180deg, rgba(12, 12, 16, 0.25) 0%, rgba(9, 9, 12, 0.9) 100%),
-                linear-gradient(135deg, #27272e 0%, #15151b 55%, #2b0b10 100%);
-            background-size: cover;
-            background-position: center;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-        }
-
-        .leader-card.role-ketua .leader-banner {
-            border-color: rgba(251, 191, 36, 0.55);
-        }
-
-        .leader-card.role-wakil .leader-banner {
-            border-color: rgba(56, 189, 248, 0.45);
-        }
-
-        .leader-name {
-            font-weight: 800;
-            font-size: 0.68rem;
-            line-height: 1.2;
-            color: #ffffff;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            word-break: break-word;
-        }
-
-        .leader-id {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.56rem;
-            color: #e4e4e7;
-            margin-top: 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        @media (min-width: 600px) {
-            .leaders-grid {
-                gap: 12px;
+        @keyframes urGlowPulse {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(255, 42, 95, 0.42), 0 0 20px rgba(0, 229, 255, 0.22);
             }
-            .leader-top-row {
-                padding-left: 8px;
-                margin-bottom: -24px;
-            }
-            .leader-avatar {
-                width: 56px;
-                height: 56px;
-                font-size: 0.92rem;
-            }
-            .leader-tags {
-                padding-bottom: 27px;
-            }
-            .leader-banner {
-                min-height: 62px;
-                padding: 8px 10px 8px 72px;
-                justify-content: center;
-            }
-            .leader-name {
-                font-size: 0.84rem;
-            }
-            .leader-id {
-                font-size: 0.68rem;
+            50% {
+                box-shadow: 0 0 14px rgba(101, 31, 255, 0.52), 0 0 26px rgba(255, 230, 0, 0.3);
             }
         }
 
-        /* B. List Member — Vertikal Ke Bawah */
+        @keyframes goldBorderFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes goldShineSweep {
+            0% { transform: translateX(-140%) skewX(-24deg); }
+            55%, 100% { transform: translateX(240%) skewX(-24deg); }
+        }
+
         .members-list {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
         }
 
         .member-card {
@@ -976,57 +961,126 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 6px;
-            padding-left: 84px;
+            padding-left: 82px;
             margin-bottom: 5px;
-            min-height: 19px;
+            min-height: 20px;
         }
 
-        .member-avatar {
+        /* Wrapper border gradient untuk Avatar (overlap di kiri atas banner) */
+        .avatar-frame {
             position: absolute;
-            left: 10px;
+            left: 8px;
             bottom: 8px;
-            z-index: 2;
-            width: 62px;
-            height: 62px;
-            border-radius: 6px;
+            z-index: 3;
+            width: 64px;
+            height: 64px;
+            padding: 2.5px;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.8);
+        }
+
+        .avatar-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 9.5px;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(145deg, #c4000f, #690008);
-            border: 2px solid rgba(255, 255, 255, 0.24);
+            background: linear-gradient(145deg, #24242d, #111116);
             color: #ffffff;
             font-weight: 800;
             font-size: 1.02rem;
             letter-spacing: 0.04em;
-            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.78);
         }
 
-        .member-banner {
+        .avatar-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Wrapper border gradient untuk Card Banner */
+        .banner-frame {
             position: relative;
             z-index: 1;
-            min-height: 56px;
             width: 100%;
-            border-radius: 6px;
+            padding: 2.5px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+        }
+
+        .banner-inner {
+            position: relative;
+            min-height: 62px;
+            width: 100%;
+            border-radius: 9.5px;
             overflow: hidden;
-            padding: 8px 34px 8px 84px;
+            padding: 8px 30px 8px 82px;
             background:
-                linear-gradient(90deg, rgba(10, 10, 14, 0.76) 0%, rgba(16, 16, 22, 0.64) 60%, rgba(12, 12, 16, 0.88) 100%),
-                linear-gradient(135deg, #2b2b34 0%, #17171d 55%, #300a10 100%);
+                linear-gradient(90deg, rgba(10, 10, 14, 0.78) 0%, rgba(16, 16, 22, 0.64) 60%, rgba(12, 12, 16, 0.88) 100%),
+                linear-gradient(135deg, #252530 0%, #15151c 55%, #261015 100%);
             background-size: cover;
             background-position: center;
-            border: 1px solid rgba(255, 255, 255, 0.16);
             display: flex;
             flex-direction: column;
             justify-content: center;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
         }
 
-        .member-card:hover .member-banner {
-            border-color: rgba(56, 189, 248, 0.55);
+        /* TEMA KETUA: UR RAINBOW ANIMASI BERGERAK */
+        .theme-ketua .avatar-frame,
+        .theme-ketua .banner-frame {
+            background: linear-gradient(120deg, #ff2a5f, #ff8c00, #ffe600, #00e676, #00e5ff, #651fff, #ff2aff, #ff2a5f);
+            background-size: 320% 320%;
+            animation: urRainbowFlow 3.6s linear infinite, urGlowPulse 2.8s ease-in-out infinite;
+        }
+
+        .theme-ketua .avatar-inner::after,
+        .theme-ketua .banner-inner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(120deg, rgba(255, 42, 95, 0.14), rgba(255, 230, 0, 0.08), rgba(0, 229, 255, 0.14), rgba(255, 42, 255, 0.12));
+            background-size: 260% 260%;
+            animation: urRainbowFlow 4.2s linear infinite;
+            mix-blend-mode: screen;
+        }
+
+        /* TEMA WAKIL: EMAS METALIK + ANIMASI MENGKILAP */
+        .theme-wakil .avatar-frame,
+        .theme-wakil .banner-frame {
+            background: linear-gradient(135deg, #8c5d00 0%, #d4af37 22%, #fff3b0 42%, #f5c236 60%, #9b6a00 80%, #ffe680 100%);
+            background-size: 260% 260%;
+            animation: goldBorderFlow 3.2s ease-in-out infinite;
+            box-shadow: 0 0 12px rgba(245, 194, 54, 0.34);
+        }
+
+        .theme-wakil .avatar-inner::after,
+        .theme-wakil .banner-inner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 48%;
+            pointer-events: none;
+            background: linear-gradient(90deg, rgba(255, 243, 176, 0) 0%, rgba(255, 248, 210, 0.42) 50%, rgba(255, 243, 176, 0) 100%);
+            animation: goldShineSweep 3.2s ease-in-out infinite;
+        }
+
+        /* TEMA MEMBER: BIRU MUDA */
+        .theme-member .avatar-frame,
+        .theme-member .banner-frame {
+            background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 50%, #0ea5e9 100%);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.22);
         }
 
         .member-name {
+            position: relative;
+            z-index: 2;
             font-weight: 800;
             font-size: 0.96rem;
             line-height: 1.25;
@@ -1038,28 +1092,45 @@
         }
 
         .member-id {
+            position: relative;
+            z-index: 2;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.73rem;
             line-height: 1.3;
             color: #e4e4e7;
-            margin-top: 1px;
+            margin-top: 2px;
         }
 
         .member-chevron {
             position: absolute;
+            z-index: 2;
             right: 12px;
             top: 50%;
             transform: translateY(-50%);
-            color: rgba(255, 255, 255, 0.65);
-            font-size: 1.15rem;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 1.2rem;
             pointer-events: none;
         }
 
-        /* Role Tag & Note Pill */
+        /* Role Tag Badges */
+        .role-tag-wrap {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 5px;
+        }
+
+        .role-tag-wrap.ketua {
+            padding: 1.5px;
+            background: linear-gradient(120deg, #ff2a5f, #ff8c00, #ffe600, #00e676, #00e5ff, #651fff, #ff2aff, #ff2a5f);
+            background-size: 300% 300%;
+            animation: urRainbowFlow 3.6s linear infinite;
+            box-shadow: 0 0 8px rgba(255, 42, 255, 0.38);
+        }
+
         .role-tag {
             display: inline-flex;
             align-items: center;
-            padding: 2px 7px;
+            padding: 2px 8px;
             border-radius: 4px;
             font-size: 0.6rem;
             font-weight: 800;
@@ -1069,34 +1140,82 @@
         }
 
         .role-tag.ketua {
-            background: linear-gradient(90deg, #b8000c, #e60012);
-            color: #fde68a;
-            border: 1px solid #fbbf24;
+            background: #140b18;
+            color: #ffffff;
+            border-radius: 3.5px;
         }
 
         .role-tag.wakil {
-            background: linear-gradient(90deg, #0369a1, #0ea5e9);
-            color: #ffffff;
-            border: 1px solid #7dd3fc;
+            background: linear-gradient(135deg, #ffd84d 0%, #d49a16 100%);
+            color: #241600;
+            border: 1px solid #fff3b0;
+            box-shadow: 0 0 8px rgba(245, 194, 54, 0.32);
         }
 
         .role-tag.member {
-            background: linear-gradient(90deg, #0284c7, #38bdf8);
-            color: #082f49;
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            color: #ffffff;
             border: 1px solid #bae6fd;
         }
 
         .note-pill {
             display: inline-flex;
             align-items: center;
-            padding: 2px 6px;
+            padding: 2px 7px;
             border-radius: 4px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(18, 18, 26, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             color: #f4f4f5;
-            font-size: 0.56rem;
+            font-size: 0.57rem;
             font-weight: 700;
             line-height: 1.2;
+        }
+
+        .admin-shield-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(230, 0, 18, 0.18);
+            border: 1px solid rgba(255, 77, 90, 0.55);
+            color: #fecaca;
+            font-size: 0.56rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .mm-protected-banner {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+            font-size: 0.78rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .mm-protected-banner.show {
+            display: block;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .theme-ketua .avatar-frame,
+            .theme-ketua .banner-frame,
+            .theme-ketua .avatar-inner::after,
+            .theme-ketua .banner-inner::after,
+            .theme-wakil .avatar-frame,
+            .theme-wakil .banner-frame,
+            .theme-wakil .avatar-inner::after,
+            .theme-wakil .banner-inner::after,
+            .role-tag-wrap.ketua {
+                animation-duration: 12s;
+            }
         }
 
         .empty-state {
@@ -1835,14 +1954,24 @@
         <header class="mv-header">
             <div class="mv-header-left">
                 <button id="backHomeBtn" type="button" class="mv-btn">&larr; Kembali</button>
-                <div class="mv-title-group">
-                    <span class="mv-title">MEMBER</span>
-                    <span id="memberCountPill" class="mv-count-pill">0</span>
-                </div>
+            </div>
+            <div class="mv-header-center">
+                <span class="mv-title">MEMBER</span>
+                <span id="memberCountPill" class="mv-count-pill">0</span>
             </div>
             <div class="mv-header-actions">
-                <button id="refreshMembersBtn" type="button" class="mv-btn" title="Refresh Data">Refresh</button>
-                <button id="addMemberHeaderBtn" type="button" class="mv-btn mv-btn-add" style="display: none;">+ Tambah</button>
+                <button id="refreshMembersBtn" type="button" class="mv-icon-btn" aria-label="Refresh" title="Refresh">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                        <polyline points="21 3 21 9 15 9"/>
+                    </svg>
+                </button>
+                <button id="addMemberHeaderBtn" type="button" class="mv-icon-btn mv-icon-btn-add" aria-label="Tambah Member" title="Tambah Member" style="display: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                </button>
             </div>
         </header>
 
@@ -1861,14 +1990,14 @@
                     <button id="retryMembersBtn" type="button" class="mm-mini-btn" style="display:none;">Coba Lagi</button>
                 </div>
 
-                <!-- Bagian Ketua & Wakil (Menyamping 3 Kolom) -->
-                <div id="leadersSection" style="display: none;">
+                <!-- Bagian Ketua & Wakil (Daftar Vertikal) -->
+                <div id="leadersSection" style="display: none; margin-bottom: 20px;">
                     <div class="mv-section-header">
                         <span class="mv-section-title">KETUA &amp; WAKIL</span>
                         <span class="mv-section-line"></span>
                         <span id="leadersCount" class="mv-section-count">0</span>
                     </div>
-                    <div id="leadersGrid" class="leaders-grid"></div>
+                    <div id="leadersList" class="members-list"></div>
                 </div>
 
                 <!-- Bagian List Member (Vertikal Ke Bawah) -->
@@ -1987,7 +2116,12 @@
             <!-- Slot WhatsApp (HANYA diisi DOM jika Admin) -->
             <div id="mmAdminWaSlot"></div>
 
-            <!-- Form Edit (HANYA muncul untuk Admin atau Pemilik Akun) -->
+            <!-- Banner Proteksi Admin Lain -->
+            <div id="mmProtectedBanner" class="mm-protected-banner">
+                Data admin lain dilindungi dan tidak dapat diubah atau dihapus.
+            </div>
+
+            <!-- Form Edit (HANYA muncul untuk yang diizinkan) -->
             <div id="mmEditContainer" style="display: none;">
                 <div class="mm-divider"></div>
                 <form id="editMemberForm">
@@ -2241,7 +2375,7 @@
             const retryMembersBtn = document.getElementById('retryMembersBtn');
             const leadersSection = document.getElementById('leadersSection');
             const leadersCount = document.getElementById('leadersCount');
-            const leadersGrid = document.getElementById('leadersGrid');
+            const leadersList = document.getElementById('leadersList');
             const membersSection = document.getElementById('membersSection');
             const regularCount = document.getElementById('regularCount');
             const membersList = document.getElementById('membersList');
@@ -2254,6 +2388,7 @@
             const mmDisplayUsername = document.getElementById('mmDisplayUsername');
             const mmCopyIdBtn = document.getElementById('mmCopyIdBtn');
             const mmAdminWaSlot = document.getElementById('mmAdminWaSlot');
+            const mmProtectedBanner = document.getElementById('mmProtectedBanner');
             const mmEditContainer = document.getElementById('mmEditContainer');
             const editMemberForm = document.getElementById('editMemberForm');
             const editNameInput = document.getElementById('editNameInput');
@@ -2366,10 +2501,24 @@
                 return Boolean(currentMember && currentMember.role === 'admin');
             }
 
-            function canEditMember(m) {
-                if (!currentUser || !m) return false;
-                if (isAdmin()) return true;
-                return Boolean(m.user_id && m.user_id === currentUser.id);
+            function isSelf(m) {
+                return Boolean(currentUser && m && m.user_id && m.user_id === currentUser.id);
+            }
+
+            function isOtherAdmin(m) {
+                return Boolean(isAdmin() && m && m.role === 'admin' && !isSelf(m));
+            }
+
+            function canEditBasic(m) {
+                return Boolean(isSelf(m) || (isAdmin() && m && m.role !== 'admin'));
+            }
+
+            function canEditAdminFields(m) {
+                return Boolean(isAdmin() && m && (m.role !== 'admin' || isSelf(m)));
+            }
+
+            function canDeleteMember(m) {
+                return Boolean(isAdmin() && m && m.role !== 'admin' && !isSelf(m));
             }
 
             function setStatus(message, isInfo, showRetry) {
@@ -2500,7 +2649,10 @@
             ========================================================= */
             function buildTagHtml(tag) {
                 const t = tag || 'Member';
-                const cls = t === 'Ketua' ? 'ketua' : t === 'Wakil' ? 'wakil' : 'member';
+                if (t === 'Ketua') {
+                    return '<span class="role-tag-wrap ketua"><span class="role-tag ketua">Ketua</span></span>';
+                }
+                const cls = t === 'Wakil' ? 'wakil' : 'member';
                 return '<span class="role-tag ' + cls + '">' + escapeHtml(t) + '</span>';
             }
 
@@ -2508,6 +2660,44 @@
                 const n = String(note || '').trim();
                 if (!n) return '';
                 return '<span class="note-pill">' + escapeHtml(n) + '</span>';
+            }
+
+            function buildAdminShieldHtml(m) {
+                if (!isAdmin() || !m || m.role !== 'admin') return '';
+                return '<span class="admin-shield-pill">&#128274; ADMIN</span>';
+            }
+
+            function getThemeClass(tag) {
+                if (tag === 'Ketua') return 'theme-ketua';
+                if (tag === 'Wakil') return 'theme-wakil';
+                return 'theme-member';
+            }
+
+            function renderMemberCardHtml(m) {
+                const themeCls = getThemeClass(m.tag);
+                const av = safeImageUrl(m.avatar_url);
+                const bn = safeImageUrl(m.banner_url);
+                const avatarInner = av
+                    ? '<img src="' + escapeHtml(av) + '" alt="' + escapeHtml(m.display_name) + '" loading="lazy">'
+                    : escapeHtml(getInitials(m.display_name));
+                const bannerStyle = bn
+                    ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.78) 0%, rgba(16,16,22,0.62) 60%, rgba(12,12,16,0.88) 100%), url(\'' + escapeHtml(bn) + '\');"'
+                    : '';
+                return (
+                    '<button type="button" class="member-card ' + themeCls + '" data-member-id="' + escapeHtml(m.id) + '">' +
+                        '<div class="member-tag-row">' + buildTagHtml(m.tag) + buildNoteHtml(m.note) + buildAdminShieldHtml(m) + '</div>' +
+                        '<div class="avatar-frame">' +
+                            '<div class="avatar-inner">' + avatarInner + '</div>' +
+                        '</div>' +
+                        '<div class="banner-frame">' +
+                            '<div class="banner-inner"' + bannerStyle + '>' +
+                                '<div class="member-name">' + escapeHtml(m.display_name) + '</div>' +
+                                '<div class="member-id">ID: ' + escapeHtml(m.game_id || '-') + '</div>' +
+                                '<span class="member-chevron" aria-hidden="true">&rsaquo;</span>' +
+                            '</div>' +
+                        '</div>' +
+                    '</button>'
+                );
             }
 
             function renderMemberView() {
@@ -2541,29 +2731,7 @@
 
                 leadersSection.style.display = leaders.length > 0 ? 'block' : 'none';
                 leadersCount.textContent = String(leaders.length);
-                leadersGrid.innerHTML = leaders.map((m) => {
-                    const roleCls = m.tag === 'Ketua' ? 'role-ketua' : 'role-wakil';
-                    const av = safeImageUrl(m.avatar_url);
-                    const bn = safeImageUrl(m.banner_url);
-                    const avatarInner = av
-                        ? '<img src="' + escapeHtml(av) + '" alt="' + escapeHtml(m.display_name) + '" loading="lazy">'
-                        : escapeHtml(getInitials(m.display_name));
-                    const bannerStyle = bn
-                        ? ' style="background-image: linear-gradient(180deg, rgba(12,12,16,0.28) 0%, rgba(9,9,12,0.9) 100%), url(\'' + escapeHtml(bn) + '\');"'
-                        : '';
-                    return (
-                        '<button type="button" class="leader-card ' + roleCls + '" data-member-id="' + escapeHtml(m.id) + '">' +
-                            '<div class="leader-top-row">' +
-                                '<div class="leader-avatar">' + avatarInner + '</div>' +
-                                '<div class="leader-tags">' + buildTagHtml(m.tag) + buildNoteHtml(m.note) + '</div>' +
-                            '</div>' +
-                            '<div class="leader-banner"' + bannerStyle + '>' +
-                                '<div class="leader-name">' + escapeHtml(m.display_name) + '</div>' +
-                                '<div class="leader-id">ID: ' + escapeHtml(m.game_id || '-') + '</div>' +
-                            '</div>' +
-                        '</button>'
-                    );
-                }).join('');
+                leadersList.innerHTML = leaders.map(renderMemberCardHtml).join('');
 
                 membersSection.style.display = 'block';
                 regularCount.textContent = String(regulars.length);
@@ -2575,27 +2743,7 @@
                             : 'Tidak ada member yang cocok dengan pencarian.';
                     membersList.innerHTML = '<div class="empty-state">' + escapeHtml(emptyMsg) + '</div>';
                 } else {
-                    membersList.innerHTML = regulars.map((m) => {
-                        const av = safeImageUrl(m.avatar_url);
-                        const bn = safeImageUrl(m.banner_url);
-                        const avatarInner = av
-                            ? '<img src="' + escapeHtml(av) + '" alt="' + escapeHtml(m.display_name) + '" loading="lazy">'
-                            : escapeHtml(getInitials(m.display_name));
-                        const bannerStyle = bn
-                            ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.78) 0%, rgba(16,16,22,0.62) 60%, rgba(12,12,16,0.88) 100%), url(\'' + escapeHtml(bn) + '\');"'
-                            : '';
-                        return (
-                            '<button type="button" class="member-card" data-member-id="' + escapeHtml(m.id) + '">' +
-                                '<div class="member-tag-row">' + buildTagHtml(m.tag) + buildNoteHtml(m.note) + '</div>' +
-                                '<div class="member-avatar">' + avatarInner + '</div>' +
-                                '<div class="member-banner"' + bannerStyle + '>' +
-                                    '<div class="member-name">' + escapeHtml(m.display_name) + '</div>' +
-                                    '<div class="member-id">ID: ' + escapeHtml(m.game_id || '-') + '</div>' +
-                                    '<span class="member-chevron" aria-hidden="true">&rsaquo;</span>' +
-                                '</div>' +
-                            '</button>'
-                        );
-                    }).join('');
+                    membersList.innerHTML = regulars.map(renderMemberCardHtml).join('');
                 }
 
                 document.querySelectorAll('[data-member-id]').forEach((card) => {
@@ -2609,11 +2757,13 @@
                5. MODAL DETAIL / EDIT MEMBER (#memberModal)
             ========================================================= */
             function updateModalPreview(m) {
-                const editable = canEditMember(m);
+                const editable = canEditBasic(m);
+                const adminEditable = canEditAdminFields(m);
                 const nameVal = editable ? (editNameInput.value.trim() || m.display_name) : m.display_name;
-                const idVal = isAdmin() ? (editGameIdInput.value.trim() || '-') : (m.game_id || '-');
-                const tagVal = isAdmin() ? editTagSelect.value : m.tag;
-                const noteVal = isAdmin() ? editNoteInput.value.trim() : (m.note || '');
+                const idVal = adminEditable ? (editGameIdInput.value.trim() || '-') : (m.game_id || '-');
+                const tagVal = adminEditable ? editTagSelect.value : m.tag;
+                const noteVal = adminEditable ? editNoteInput.value.trim() : (m.note || '');
+                const themeCls = getThemeClass(tagVal);
                 const av = safeImageUrl(draftAvatarPreview);
                 const bn = safeImageUrl(draftBannerPreview);
 
@@ -2625,12 +2775,16 @@
                     : '';
 
                 mmPreview.innerHTML =
-                    '<div class="member-card" style="cursor:default;">' +
-                        '<div class="member-tag-row">' + buildTagHtml(tagVal) + buildNoteHtml(noteVal) + '</div>' +
-                        '<div class="member-avatar">' + avatarInner + '</div>' +
-                        '<div class="member-banner"' + bannerStyle + '>' +
-                            '<div class="member-name">' + escapeHtml(nameVal) + '</div>' +
-                            '<div class="member-id">ID: ' + escapeHtml(idVal) + '</div>' +
+                    '<div class="member-card ' + themeCls + '" style="cursor:default;">' +
+                        '<div class="member-tag-row">' + buildTagHtml(tagVal) + buildNoteHtml(noteVal) + buildAdminShieldHtml(m) + '</div>' +
+                        '<div class="avatar-frame">' +
+                            '<div class="avatar-inner">' + avatarInner + '</div>' +
+                        '</div>' +
+                        '<div class="banner-frame">' +
+                            '<div class="banner-inner"' + bannerStyle + '>' +
+                                '<div class="member-name">' + escapeHtml(nameVal) + '</div>' +
+                                '<div class="member-id">ID: ' + escapeHtml(idVal) + '</div>' +
+                            '</div>' +
                         '</div>' +
                     '</div>';
 
@@ -2692,10 +2846,16 @@
 
                 renderAdminWaSlot(m);
 
-                const editable = canEditMember(m);
+                const otherAdmin = isOtherAdmin(m);
+                const editable = canEditBasic(m);
+                const adminEditable = canEditAdminFields(m);
+                const deletable = canDeleteMember(m);
+
+                mmProtectedBanner.classList.toggle('show', otherAdmin);
                 memberModalTitle.textContent = editable ? 'Edit Profil' : 'Detail Member';
                 mmEditContainer.style.display = editable ? 'block' : 'none';
-                adminOnlyFields.style.display = isAdmin() ? 'block' : 'none';
+                adminOnlyFields.style.display = adminEditable ? 'block' : 'none';
+                deleteMemberBtn.parentElement.style.display = deletable ? 'flex' : 'none';
 
                 updateModalPreview(m);
                 memberModal.classList.add('open');
@@ -2760,9 +2920,9 @@
             async function uploadImageFile(member, file, kind, maxW, maxH) {
                 const client = await ensureSupabaseClient();
                 if (!client) throw new Error('Koneksi Supabase tidak tersedia.');
-                const compressed = await compressImageToBlob(file, maxW, maxH, 0.8);
-                const folderId = isAdmin() ? (member.user_id || member.id) : currentUser.id;
-                const path = folderId + '/' + kind + '-' + Date.now() + '.jpg';
+                const compressed = await compressImageToBlob(file, maxW, maxH, kind === 'avatar' ? 0.82 : 0.8);
+                const folder = member.user_id ? member.user_id : ('members/' + member.id);
+                const path = folder + '/' + kind + '_' + Date.now() + '.jpg';
                 const { error } = await client.storage
                     .from(STORAGE_BUCKET)
                     .upload(path, compressed.blob, { contentType: 'image/jpeg', upsert: true });
@@ -2810,6 +2970,7 @@
 
             async function loadMembers() {
                 isLoadingMembers = true;
+                refreshMembersBtn.classList.add('spinning');
                 setStatus('Memuat data member...', true, false);
                 renderMemberView();
 
@@ -2845,6 +3006,7 @@
                     setStatus('Gagal memuat data: ' + (err.message || 'Kesalahan jaringan'), false, true);
                 } finally {
                     isLoadingMembers = false;
+                    refreshMembersBtn.classList.remove('spinning');
                     updateAuthUI();
                     renderMemberView();
                 }
@@ -2940,13 +3102,17 @@
                 const file = e.target.files[0];
                 e.target.value = '';
                 if (!file) return;
+                const target = members.find((item) => item.id === selectedMemberId);
+                if (!target || isOtherAdmin(target) || !canEditBasic(target)) {
+                    showToast('Data admin lain tidak dapat diubah.');
+                    return;
+                }
                 try {
-                    const res = await compressImageToBlob(file, 400, 400, 0.8);
+                    const res = await compressImageToBlob(file, 400, 400, 0.82);
                     draftAvatarFile = file;
                     draftAvatarPreview = res.dataUrl;
                     removeAvatarFlag = false;
-                    const m = members.find((item) => item.id === selectedMemberId);
-                    if (m) updateModalPreview(m);
+                    updateModalPreview(target);
                     showToast('Foto profil siap diupload.');
                 } catch (err) {
                     showToast(err.message || 'Gagal memproses foto.');
@@ -2957,13 +3123,17 @@
                 const file = e.target.files[0];
                 e.target.value = '';
                 if (!file) return;
+                const target = members.find((item) => item.id === selectedMemberId);
+                if (!target || isOtherAdmin(target) || !canEditBasic(target)) {
+                    showToast('Data admin lain tidak dapat diubah.');
+                    return;
+                }
                 try {
-                    const res = await compressImageToBlob(file, 960, 360, 0.8);
+                    const res = await compressImageToBlob(file, 900, 360, 0.8);
                     draftBannerFile = file;
                     draftBannerPreview = res.dataUrl;
                     removeBannerFlag = false;
-                    const m = members.find((item) => item.id === selectedMemberId);
-                    if (m) updateModalPreview(m);
+                    updateModalPreview(target);
                     showToast('Banner siap diupload.');
                 } catch (err) {
                     showToast(err.message || 'Gagal memproses banner.');
@@ -2971,6 +3141,11 @@
             });
 
             removeAvatarBtn.addEventListener('click', () => {
+                const target = members.find((item) => item.id === selectedMemberId);
+                if (!target || isOtherAdmin(target) || !canEditBasic(target)) {
+                    showToast('Data admin lain tidak dapat diubah.');
+                    return;
+                }
                 if (!removeAvatarConfirm) {
                     removeAvatarConfirm = true;
                     removeAvatarBtn.textContent = 'Yakin Hapus?';
@@ -2989,12 +3164,16 @@
                 draftAvatarFile = null;
                 draftAvatarPreview = '';
                 removeAvatarFlag = true;
-                const m = members.find((item) => item.id === selectedMemberId);
-                if (m) updateModalPreview(m);
+                updateModalPreview(target);
                 showToast('Foto profil ditandai untuk dihapus.');
             });
 
             removeBannerBtn.addEventListener('click', () => {
+                const target = members.find((item) => item.id === selectedMemberId);
+                if (!target || isOtherAdmin(target) || !canEditBasic(target)) {
+                    showToast('Data admin lain tidak dapat diubah.');
+                    return;
+                }
                 if (!removeBannerConfirm) {
                     removeBannerConfirm = true;
                     removeBannerBtn.textContent = 'Yakin Hapus?';
@@ -3013,15 +3192,19 @@
                 draftBannerFile = null;
                 draftBannerPreview = '';
                 removeBannerFlag = true;
-                const m = members.find((item) => item.id === selectedMemberId);
-                if (m) updateModalPreview(m);
+                updateModalPreview(target);
                 showToast('Banner ditandai untuk dihapus.');
             });
 
             editMemberForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const m = members.find((item) => item.id === selectedMemberId);
-                if (!m || !canEditMember(m)) return;
+                if (!m) return;
+                if (isOtherAdmin(m)) {
+                    showToast('Data admin lain tidak dapat diubah.');
+                    return;
+                }
+                if (!canEditBasic(m)) return;
 
                 const newName = editNameInput.value.trim();
                 if (!newName) {
@@ -3051,7 +3234,7 @@
                     }
 
                     if (draftBannerFile) {
-                        const uploaded = await uploadImageFile(m, draftBannerFile, 'banner', 960, 360);
+                        const uploaded = await uploadImageFile(m, draftBannerFile, 'banner', 900, 360);
                         if (m.banner_url) await removeOldStorageFile(m.banner_url);
                         nextBannerUrl = uploaded;
                     } else if (removeBannerFlag && m.banner_url) {
@@ -3065,7 +3248,7 @@
                         banner_url: nextBannerUrl
                     };
 
-                    if (isAdmin()) {
+                    if (canEditAdminFields(m)) {
                         payload.game_id = editGameIdInput.value.trim() || null;
                         payload.tag = editTagSelect.value;
                         payload.note = editNoteInput.value.trim();
@@ -3075,7 +3258,7 @@
                     const { error } = await client.from('members').update(payload).eq('id', m.id);
                     if (error) throw error;
 
-                    if (isAdmin()) {
+                    if (canEditAdminFields(m)) {
                         const waVal = editWaInput.value.trim();
                         if (waVal) {
                             const { error: waErr } = await client
@@ -3102,7 +3285,12 @@
             });
 
             deleteMemberBtn.addEventListener('click', async () => {
-                if (!isAdmin() || !selectedMemberId) return;
+                if (!selectedMemberId) return;
+                const target = members.find((item) => item.id === selectedMemberId);
+                if (!target || !canDeleteMember(target)) {
+                    showToast('Akun admin tidak dapat dihapus dari web.');
+                    return;
+                }
                 if (!deleteConfirming) {
                     deleteConfirming = true;
                     deleteMemberBtn.textContent = 'Yakin Hapus?';
@@ -3113,12 +3301,11 @@
                     return;
                 }
 
-                const target = members.find((item) => item.id === selectedMemberId);
                 try {
                     const client = await ensureSupabaseClient();
                     if (!client) throw new Error('Koneksi Supabase tidak tersedia.');
-                    if (target && target.avatar_url) await removeOldStorageFile(target.avatar_url);
-                    if (target && target.banner_url) await removeOldStorageFile(target.banner_url);
+                    if (target.avatar_url) await removeOldStorageFile(target.avatar_url);
+                    if (target.banner_url) await removeOldStorageFile(target.banner_url);
                     const { error } = await client.from('members').delete().eq('id', selectedMemberId);
                     if (error) throw error;
                     delete memberContactsMap[selectedMemberId];
