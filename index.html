@@ -1949,7 +1949,7 @@
                 </div>
                 <div id="loginError" class="inline-error"></div>
                 <p class="login-info">
-                    * Masuk menggunakan username &amp; password akun yang dibuat Admin (otomatis terhubung ke Supabase Auth dengan akhiran <strong>@klub.local</strong>).
+                    * Cukup ketik username tanpa <strong>@vox.mortis</strong>. Sistem otomatis menambahkan <strong>@vox.mortis</strong> saat login.
                 </p>
                 <button id="loginSubmitBtn" type="submit" class="btn-primary">Login</button>
             </form>
@@ -2113,7 +2113,7 @@
                     </div>
                 </div>
                 <p class="login-info">
-                    * Untuk mengaktifkan login member baru, buat akun <strong>username@klub.local</strong> di dashboard Supabase &rarr; Authentication &rarr; Users, lalu tautkan <strong>user_id</strong> ke baris member di tabel <code>public.members</code>.
+                    * Untuk login member, buat juga akunnya di Supabase Authentication &rarr; Users dengan email <strong>username@vox.mortis</strong>, lalu hubungkan User UID ke kolom <code>user_id</code>.
                 </p>
                 <div id="addMemberError" class="inline-error"></div>
                 <button id="addMemberSubmitBtn" type="submit" class="btn-primary">Simpan Member</button>
@@ -2131,9 +2131,9 @@
            KONFIGURASI SUPABASE (TANPA SHADOWING window.supabase)
         ========================================================= */
         const SUPABASE_URL = 'https://dcoqegtnxahjirxpiimq.supabase.co';
-        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_pHDEKBntsqIfPj3Ef0MVOw_Fy2Eh46O';
+        const SUPABASE_KEY = 'sb_publishable_pHDEKBntsqIfPj3Ef0MVOw_Fy2Eh46O';
+        const LOGIN_DOMAIN = '@vox.mortis';
         const STORAGE_BUCKET = 'member-assets';
-        const AUTH_DOMAIN = 'klub.local';
 
         let sbClient = null;
 
@@ -2177,7 +2177,7 @@
             }
 
             try {
-                sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
                     auth: {
                         storage: safeStorage,
                         persistSession: true,
@@ -3204,7 +3204,7 @@
             /* Login Submit Listener */
             loginForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const rawUser = document.getElementById('loginUsername').value.trim().toLowerCase();
+                const rawUser = document.getElementById('loginUsername').value.trim().toLowerCase().replace(/\s+/g, '');
                 const password = document.getElementById('loginPassword').value;
                 if (!rawUser || !password) {
                     loginError.textContent = 'Username dan Password wajib diisi.';
@@ -3212,7 +3212,7 @@
                     return;
                 }
 
-                const email = rawUser.includes('@') ? rawUser : (rawUser + '@' + AUTH_DOMAIN);
+                const email = rawUser.includes('@') ? rawUser : (rawUser + LOGIN_DOMAIN);
                 loginSubmitBtn.disabled = true;
                 loginSubmitBtn.textContent = 'Memproses...';
                 loginError.classList.remove('show');
