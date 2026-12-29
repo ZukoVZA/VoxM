@@ -2294,6 +2294,13 @@
                     <label for="accountPass" class="form-label">Password (min. 6)</label>
                     <input id="accountPass" type="text" class="form-input" autocomplete="off" autocapitalize="none" minlength="6" required>
                 </div>
+                <div class="form-group">
+                    <label for="accountRole" class="form-label">Role</label>
+                    <select id="accountRole" class="form-select">
+                        <option value="member">Member</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
                 <div id="accountError" class="inline-error"></div>
                 <button id="accountSubmit" type="submit" class="btn-primary" style="margin-top: 12px;">Buat Akun</button>
             </form>
@@ -2715,7 +2722,7 @@
                 document.getElementById('accountError').classList.remove('show');
                 document.getElementById('accountCard').innerHTML = '<option value="">Buat card baru</option>' +
                     members.filter((m) => !m.user_id).map((m) =>
-                        '<option value="' + escapeHtml(m.id) + '" data-user="' + escapeHtml(m.username || '') + '">' + escapeHtml(m.display_name) + '</option>').join('');
+                        '<option value="' + escapeHtml(m.id) + '" data-user="' + escapeHtml(m.username || '') + '" data-role="' + (m.role === 'admin' ? 'admin' : 'member') + '">' + escapeHtml(m.display_name) + '</option>').join('');
                 document.getElementById('accountModal').classList.add('open');
             }
 
@@ -3344,6 +3351,8 @@
             document.getElementById('accountCard').addEventListener('change', (e) => {
                 const user = e.target.selectedOptions[0].getAttribute('data-user');
                 if (user) document.getElementById('accountUser').value = user;
+                /* ikuti role card yang dipilih */
+                document.getElementById('accountRole').value = e.target.selectedOptions[0].getAttribute('data-role') || 'member';
             });
             document.getElementById('accountForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -3359,6 +3368,7 @@
                     const { error } = await client.functions.invoke('create-account', {
                         body: {
                             username,
+                            role: document.getElementById('accountRole').value,
                             password: document.getElementById('accountPass').value,
                             member_id: document.getElementById('accountCard').value || null
                         }
