@@ -1781,6 +1781,17 @@
         .menu-pair .btn-arrow { display: none; }
         .menu-pair .btn-label { padding-inline: 34px 12px; font-size: clamp(0.76rem, 1.9vh, 0.95rem); }
 
+        /* CROP FOTO & BANNER */
+        #cropOverlay { position: fixed; inset: 0; z-index: 250; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,0.92); }
+        #cropOverlay.open { display: flex; }
+        .crop-box { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+        #cropCanvas { display: block; width: 100%; height: auto; margin: 0 auto; touch-action: none; cursor: move; border: 2px solid var(--crimson-bright); border-radius: 8px; }
+        #cropCanvas.square { max-width: 300px; }
+        #cropZoom { width: 100%; accent-color: var(--crimson-bright); }
+        .crop-actions { display: flex; gap: 10px; }
+        .crop-actions button { flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid var(--crimson); background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
+        #cropOk { background: var(--crimson); }
+
 </style>
 </head>
 <body>
@@ -2279,6 +2290,18 @@
     <!-- =========================================================
          TOAST NOTIFICATION
     ========================================================= -->
+    <div id="cropOverlay" role="dialog" aria-modal="true" aria-label="Atur posisi gambar">
+        <div class="crop-box">
+            <div>Geser gambar dan atur zoom</div>
+            <canvas id="cropCanvas"></canvas>
+            <input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+            <div class="crop-actions">
+                <button type="button" id="cropCancel">Batal</button>
+                <button type="button" id="cropOk">Gunakan</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
@@ -2925,6 +2948,76 @@
                 });
             }
 
+            /* Mengembalikan Blob hasil crop, atau null jika dibatalkan */
+            function cropImage(file, outW, outH) {
+                return new Promise((resolve, reject) => {
+                    const url = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onerror = () => {
+                        URL.revokeObjectURL(url);
+                        reject(new Error('Format gambar tidak didukung.'));
+                    };
+                    img.onload = () => {
+                        const overlay = document.getElementById('cropOverlay');
+                        const canvas = document.getElementById('cropCanvas');
+                        const zoom = document.getElementById('cropZoom');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = outW;
+                        canvas.height = outH;
+                        canvas.classList.toggle('square', outW === outH);
+                        const base = Math.max(outW / img.width, outH / img.height);
+                        let scale = base;
+                        let x = (outW - img.width * scale) / 2;
+                        let y = (outH - img.height * scale) / 2;
+                        let last = null;
+
+                        function draw() {
+                            x = Math.min(0, Math.max(outW - img.width * scale, x));
+                            y = Math.min(0, Math.max(outH - img.height * scale, y));
+                            ctx.fillStyle = '#000';
+                            ctx.fillRect(0, 0, outW, outH);
+                            ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+                        }
+                        function finish(result) {
+                            overlay.classList.remove('open');
+                            canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
+                            zoom.oninput = null;
+                            URL.revokeObjectURL(url);
+                            resolve(result);
+                        }
+
+                        zoom.value = '1';
+                        zoom.oninput = () => {
+                            const next = base * Number(zoom.value);
+                            x = outW / 2 - (outW / 2 - x) * (next / scale);
+                            y = outH / 2 - (outH / 2 - y) * (next / scale);
+                            scale = next;
+                            draw();
+                        };
+                        canvas.onpointerdown = (e) => {
+                            last = { x: e.clientX, y: e.clientY };
+                            canvas.setPointerCapture(e.pointerId);
+                        };
+                        canvas.onpointermove = (e) => {
+                            if (!last) return;
+                            const k = outW / canvas.clientWidth;
+                            x += (e.clientX - last.x) * k;
+                            y += (e.clientY - last.y) * k;
+                            last = { x: e.clientX, y: e.clientY };
+                            draw();
+                        };
+                        canvas.onpointerup = canvas.onpointercancel = () => { last = null; };
+                        document.getElementById('cropCancel').onclick = () => finish(null);
+                        document.getElementById('cropOk').onclick = () => {
+                            canvas.toBlob((blob) => finish(blob), 'image/jpeg', 0.92);
+                        };
+                        draw();
+                        overlay.classList.add('open');
+                    };
+                    img.src = url;
+                });
+            }
+
             function extractStoragePath(url) {
                 const raw = String(url || '');
                 const marker = '/storage/v1/object/public/' + STORAGE_BUCKET + '/';
@@ -3136,8 +3229,10 @@
                     return;
                 }
                 try {
-                    const res = await compressImageToBlob(file, 400, 400, 0.82);
-                    draftAvatarFile = file;
+                    const cropped = await cropImage(file, 400, 400);
+                    if (!cropped || selectedMemberId !== target.id) return;
+                    const res = await compressImageToBlob(cropped, 400, 400, 0.82);
+                    draftAvatarFile = cropped;
                     draftAvatarPreview = res.dataUrl;
                     removeAvatarFlag = false;
                     updateModalPreview(target);
@@ -3157,8 +3252,10 @@
                     return;
                 }
                 try {
-                    const res = await compressImageToBlob(file, 900, 360, 0.8);
-                    draftBannerFile = file;
+                    const cropped = await cropImage(file, 900, 164);
+                    if (!cropped || selectedMemberId !== target.id) return;
+                    const res = await compressImageToBlob(cropped, 900, 360, 0.8);
+                    draftBannerFile = cropped;
                     draftBannerPreview = res.dataUrl;
                     removeBannerFlag = false;
                     updateModalPreview(target);
@@ -3461,6 +3558,10 @@
             /* Escape key closes topmost overlay */
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
+                if (document.getElementById('cropOverlay').classList.contains('open')) {
+                    document.getElementById('cropCancel').click();
+                    return;
+                }
                 if (addMemberModal.classList.contains('open')) {
                     closeAddMemberModal();
                 } else if (memberModal.classList.contains('open')) {
