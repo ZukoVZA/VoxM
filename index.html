@@ -2076,6 +2076,24 @@
         .log-item p { margin: 0; font-size: 0.76rem; line-height: 1.4; overflow-wrap: anywhere; }
         .log-item small { font-size: 0.62rem; opacity: 0.6; }
 
+        /* JENDELA ISI DATA & CROP */
+        #fieldOverlay .crop-box, #cropOverlay .crop-box { gap: 14px; padding: 22px 18px; text-align: left; border: 2px solid #ff1a2b; background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,26,43,0.07) 22px 24px), linear-gradient(160deg, #1d0c10, #0d0d11); clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); }
+        #fieldLabel, #cropOverlay .crop-box > div:first-child { font-size: 1rem; font-weight: 900; font-style: italic; letter-spacing: 0.14em; text-transform: uppercase; padding-left: 8px; }
+        #fieldOverlay :is(.form-input, .form-select) { width: 100%; border: 0; border-left: 4px solid #ff1a2b; border-radius: 0; box-shadow: none; background-color: #17131a; font-family: inherit; }
+        :is(#fieldOverlay, #cropOverlay) .crop-actions button { border: 0; border-radius: 0; font-style: italic; letter-spacing: 0.1em; text-transform: uppercase; background: #3a141a; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+        :is(#fieldOk, #cropOk) { background: linear-gradient(135deg, #ff2a3a, #8f000b) !important; }
+
+        /* NOTIFIKASI */
+        #toast { border: 0; border-radius: 0; padding: 12px 26px; white-space: normal; width: max-content; max-width: 86%; text-align: center; font-weight: 800; font-style: italic; letter-spacing: 0.04em; background: linear-gradient(90deg, #ff1a2b 0 6px, #17090c 6px calc(100% - 6px), #ff1a2b calc(100% - 6px)); clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+
+        :is(#fieldOverlay, #cropOverlay).pf-wakil { --r: #f5c236; }
+        :is(#fieldOverlay, #cropOverlay).pf-admin { --r: #a43cf0; }
+        :is(#fieldOverlay, #cropOverlay).pf-ketua { animation: pfRainbow 6s linear infinite; }
+        #fieldOverlay .crop-box, #cropOverlay .crop-box { --r: inherit; border-color: var(--r); }
+        #fieldOverlay :is(.form-input, .form-select) { border-left-color: var(--r); }
+        :is(#fieldOk, #cropOk) { background: linear-gradient(135deg, var(--r), color-mix(in srgb, var(--r) 65%, #000)) !important; }
+        :is(#fieldOverlay, #cropOverlay).pf-wakil :is(#fieldOk, #cropOk) { color: #000; }
+
 </style>
 </head>
 <body>
@@ -3228,7 +3246,7 @@
                 const themeExtra = (m.role === 'admin' && (tagVal || 'Member') === 'Member') ? ' is-admin' : '';
                 /* warna halaman profil mengikuti border card */
                 const pfTheme = tagVal === 'Ketua' ? 'pf-ketua' : (tagVal === 'Wakil' ? 'pf-wakil' : (themeExtra ? 'pf-admin' : 'pf-member'));
-                [memberModal, document.getElementById('editMenu')].forEach((el) => {
+                ['memberModal', 'editMenu', 'fieldOverlay', 'cropOverlay'].map((id) => document.getElementById(id)).forEach((el) => {
                     el.classList.remove('pf-ketua', 'pf-wakil', 'pf-admin', 'pf-member');
                     el.classList.add(pfTheme);
                 });
@@ -4191,7 +4209,7 @@
 
                     await loadMembers();
                     closeMemberModal();
-                    showToast(fileLeft ? 'Tersimpan, tetapi file lama gagal dihapus di storage.' : 'Perubahan profil tersimpan.');
+                    showToast(fileLeft ? 'Tersimpan, tetapi file lama gagal dihapus di storage.' : 'Perubahan disimpan');
                 } catch (err) {
                     editMemberError.textContent = err.message || 'Gagal menyimpan perubahan.';
                     editMemberError.classList.add('show');
