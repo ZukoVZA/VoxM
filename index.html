@@ -1874,8 +1874,8 @@
         .cy-card .cy-line .role-tag.member { border: 0; }
 
         /* MENGKILAP (Ketua & Wakil) */
-        .cy-card.theme-ketua .cy-outer::before, .cy-card.theme-wakil .cy-outer::before { content: ""; position: absolute; z-index: 4; top: 0; bottom: 0; left: -40%; width: 28%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.45), transparent); animation: cyShine 3s ease-in-out infinite; }
-        @keyframes cyShine { 0% { left: -40%; } 60%, 100% { left: 130%; } }
+        .cy-card.theme-ketua .cy-outer::before, .cy-card.theme-wakil .cy-outer::before { content: ""; position: absolute; z-index: 4; inset: 0; pointer-events: none; background: linear-gradient(105deg, rgba(255,255,255,0) 36%, rgba(255,255,255,0.12) 43%, rgba(255,255,255,0.34) 50%, rgba(255,255,255,0.12) 57%, rgba(255,255,255,0) 64%); transform: translate3d(-100%,0,0); will-change: transform; animation: cyShine 3.2s linear infinite; }
+        @keyframes cyShine { 0% { transform: translate3d(-100%,0,0); } 55%, 100% { transform: translate3d(100%,0,0); } }
 
         /* KETUA: rainbow bergerak */
         .cy-card.theme-ketua { --edge: linear-gradient(90deg, #ff2a5f, #ff8c00, #ffe600, #00e676, #00e5ff, #651fff, #ff2aff, #ff2a5f); }
@@ -1896,6 +1896,47 @@
         .cy-card.is-admin .cy-line .role-tag.member, .cy-card.is-admin .cy-admin { background: #8a2be2; color: #fff; }
 
         @media (prefers-reduced-motion: reduce) { .cy-card *, .cy-card *::before, .cy-card *::after { animation: none !important; } }
+
+        /* JARAK FOTO PROFIL DARI BORDER */
+        .cy-card .cy-avatar { left: 8px; top: 5px; bottom: 5px; width: 112px; clip-path: polygon(32px 0, 100% 0, calc(100% - 15px) 100%, 11px 100%, 0 70%); }
+
+        /* CARD DI HALAMAN PROFIL */
+        .cy-wrap { position: relative; width: 100%; }
+        .cy-card.static { cursor: default; }
+        .cy-card.static:active { transform: none; filter: none; }
+        .cy-card.editing .cy-inner { height: 136px; padding-right: 58px; }
+        .cy-card.editing .cy-line, .cy-card.editing .cy-sub { flex-wrap: wrap; }
+        .cy-wrap .mm-plus.av { inset: auto; left: 34px; top: 36px; width: 40px; height: 40px; border-radius: 0; z-index: 5; }
+        .cy-wrap .mm-plus.bn { right: 16px; top: 70px; }
+        .cy-wrap .mm-x { position: absolute; top: -10px; z-index: 6; }
+        .cy-wrap .mm-x.av { left: 6px; right: auto; }
+        .cy-wrap .mm-x.bn { right: 2px; }
+
+        /* HALAMAN PROFIL: potongan tajam */
+        #memberModal .modal-card {
+            --r: #ff1a2b; border: 0; border-radius: 0; box-shadow: none;
+            clip-path: polygon(30px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 30px), calc(100% - 30px) 100%, 12px 100%, 0 calc(100% - 12px), 0 30px);
+            background:
+                linear-gradient(135deg, transparent 20px, var(--r) 20px 25px, transparent 25px) top left / 40px 40px no-repeat,
+                linear-gradient(315deg, transparent 20px, var(--r) 20px 25px, transparent 25px) bottom right / 40px 40px no-repeat,
+                linear-gradient(225deg, transparent 8px, var(--r) 8px 10px, transparent 10px) top right / 20px 20px no-repeat,
+                linear-gradient(45deg, transparent 8px, var(--r) 8px 10px, transparent 10px) bottom left / 20px 20px no-repeat,
+                linear-gradient(var(--r), var(--r)) 29px 0 / 45% 5px no-repeat,
+                linear-gradient(var(--r), var(--r)) right 29px bottom 0 / 45% 5px no-repeat,
+                linear-gradient(var(--r), var(--r)) top / calc(100% - 56px) 2px no-repeat,
+                linear-gradient(var(--r), var(--r)) bottom / calc(100% - 56px) 2px no-repeat,
+                linear-gradient(var(--r), var(--r)) left / 2px calc(100% - 56px) no-repeat,
+                linear-gradient(var(--r), var(--r)) right / 2px calc(100% - 56px) no-repeat,
+                linear-gradient(160deg, #1d0c10, #101014 35%, #0d0d11);
+        }
+        #memberModal .modal-title { font-style: italic; }
+        #memberModal .modal-close-btn, #memberModal .mm-pen, #memberModal .mm-x, #memberModal .mm-plus, #memberModal .btn-primary, #memberModal .danger-row button, #memberModal .mm-wa-slot button, #memberModal #mmAdminWaSlot button, #memberModal #mmAdminWaSlot a {
+            border-radius: 0; font-style: italic;
+            clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+        }
+        #memberModal .modal-close-btn, #memberModal .mm-pen { border: 0; background: linear-gradient(135deg, #ff2a3a, #a3000d); }
+        #memberModal #mmEditBtn[aria-pressed="true"] { background: #fff; color: #c4000f; }
+        #memberModal #mmAdminWaSlot > * { border-radius: 0; clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); border-left: 4px solid #ff1a2b; }
 
 </style>
 </head>
@@ -2987,20 +3028,26 @@
                     ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.78) 0%, rgba(16,16,22,0.62) 60%, rgba(12,12,16,0.88) 100%), url(\'' + escapeHtml(bn) + '\');"'
                     : '';
 
+                const themeExtra = (m.role === 'admin' && (tagVal || 'Member') === 'Member') ? ' is-admin' : '';
+                const adminBadge = (isAdmin() && m.role === 'admin') ? '<span class="cy-admin">ADMIN</span>' : '';
+                const notePen = (profileEditMode && adminEditable && !noteVal)
+                    ? '<button type="button" class="mm-pen" data-edit="note">+ Note</button>'
+                    : pen('note', adminEditable);
+
                 mmPreview.innerHTML =
-                    '<div class="member-card ' + themeCls + '" style="cursor:default;">' +
-                        '<div class="member-tag-row">' + buildTagHtml(tagVal) + pen('tag', adminEditable) + buildNoteHtml(noteVal) + ((profileEditMode && adminEditable && !noteVal) ? ' <button type="button" class="mm-pen" data-edit="note">+ Note</button>' : pen('note', adminEditable)) + buildAdminShieldHtml(m) + '</div>' +
-                        '<div class="avatar-frame">' +
-                            '<div class="avatar-inner">' + avatarInner + '</div>' +
-                            photo('av') + remove('av', Boolean(av), removeAvatarConfirm) +
+                    '<div class="cy-wrap">' +
+                        '<div class="cy-card static ' + themeCls + themeExtra + (profileEditMode ? ' editing' : '') + '">' +
+                            '<span class="cy-outer"><span class="cy-inner"' + bannerStyle + '>' +
+                                '<span class="cy-avatar">' + (av ? avatarInner : '<b>' + avatarInner + '</b>') + '</span>' +
+                                '<span class="cy-info">' +
+                                    '<span class="cy-line">' + buildTagHtml(tagVal) + pen('tag', adminEditable) + '<span class="cy-name">' + escapeHtml(nameVal) + '</span>' + pen('name', editable) + adminBadge + '</span>' +
+                                    '<span class="cy-sub"><span class="cy-id">ID: ' + escapeHtml(idVal) + '</span>' + pen('gameid', adminEditable) + buildNoteHtml(noteVal) + notePen + '</span>' +
+                                '</span>' +
+                            '</span></span>' +
+                            '<span class="cy-tab" aria-hidden="true"></span>' +
                         '</div>' +
-                        '<div class="banner-frame">' +
-                            '<div class="banner-inner"' + bannerStyle + '>' +
-                                '<div class="member-name">' + escapeHtml(nameVal) + pen('name', editable) + '</div>' +
-                                '<div class="member-id">ID: ' + escapeHtml(idVal) + pen('gameid', adminEditable) + '</div>' +
-                            '</div>' +
-                            photo('bn') + remove('bn', Boolean(bn), removeBannerConfirm) +
-                        '</div>' +
+                        photo('av') + remove('av', Boolean(av), removeAvatarConfirm) +
+                        photo('bn') + remove('bn', Boolean(bn), removeBannerConfirm) +
                     '</div>' +
                     ((profileEditMode && adminEditable && (tagVal === 'Ketua' || tagVal === 'Wakil'))
                         ? '<div class="mm-sort-row"><span>Urutan: ' + escapeHtml(editSortInput.value) + '</span>' + pen('sort', true) + '</div>'
