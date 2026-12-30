@@ -3468,12 +3468,16 @@
             function cropImage(file, outW, outH) {
                 return new Promise((resolve, reject) => {
                     const url = URL.createObjectURL(file);
-                    const img = new Image();
+                    const isVideo = String(file.type).startsWith('video/');
+                    const img = isVideo ? document.createElement('video') : new Image();
                     img.onerror = () => {
                         URL.revokeObjectURL(url);
-                        reject(new Error('Format gambar tidak didukung.'));
+                        reject(new Error(isVideo ? 'Format video tidak didukung.' : 'Format gambar tidak didukung.'));
                     };
-                    img.onload = () => {
+                    img[isVideo ? 'onloadeddata' : 'onload'] = () => {
+                        const srcW = isVideo ? img.videoWidth : img.width;
+                        const srcH = isVideo ? img.videoHeight : img.height;
+                        let frame = 0;
                         const overlay = document.getElementById('cropOverlay');
                         const canvas = document.getElementById('cropCanvas');
                         const zoom = document.getElementById('cropZoom');
@@ -3481,21 +3485,23 @@
                         canvas.width = outW;
                         canvas.height = outH;
                         canvas.classList.toggle('square', outW === outH);
-                        const base = Math.max(outW / img.width, outH / img.height);
+                        const base = Math.max(outW / srcW, outH / srcH);
                         let scale = base;
-                        let x = (outW - img.width * scale) / 2;
-                        let y = (outH - img.height * scale) / 2;
+                        let x = (outW - srcW * scale) / 2;
+                        let y = (outH - srcH * scale) / 2;
                         let last = null;
 
                         function draw() {
-                            x = Math.min(0, Math.max(outW - img.width * scale, x));
-                            y = Math.min(0, Math.max(outH - img.height * scale, y));
+                            x = Math.min(0, Math.max(outW - srcW * scale, x));
+                            y = Math.min(0, Math.max(outH - srcH * scale, y));
                             ctx.fillStyle = '#000';
                             ctx.fillRect(0, 0, outW, outH);
-                            ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+                            ctx.drawImage(img, x, y, srcW * scale, srcH * scale);
                         }
                         function finish(result) {
                             overlay.classList.remove('open');
+                            cancelAnimationFrame(frame);
+                            if (isVideo) img.pause();
                             canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
                             zoom.oninput = null;
                             URL.revokeObjectURL(url);
@@ -3525,11 +3531,24 @@
                         canvas.onpointerup = canvas.onpointercancel = () => { last = null; };
                         document.getElementById('cropCancel').onclick = () => finish(null);
                         document.getElementById('cropOk').onclick = () => {
-                            canvas.toBlob((blob) => finish(blob), 'image/jpeg', 0.92);
+                            /* video: kembalikan posisi crop; foto: kembalikan hasil crop */
+                            if (isVideo) finish({ x, y, scale });
+                            else canvas.toBlob((blob) => finish(blob), 'image/jpeg', 0.92);
                         };
                         draw();
                         overlay.classList.add('open');
+                        if (isVideo) {
+                            img.play().catch(() => {});
+                            const loop = () => { draw(); frame = requestAnimationFrame(loop); };
+                            frame = requestAnimationFrame(loop);
+                        }
                     };
+                    if (isVideo) {
+                        img.muted = true;
+                        img.loop = true;
+                        img.playsInline = true;
+                        img.preload = 'auto';
+                    }
                     img.src = url;
                 });
             }
@@ -3570,8 +3589,8 @@
                 return '<video class="cy-video" src="' + escapeHtml(url) + '" muted loop playsinline preload="metadata" aria-hidden="true"></video><span class="cy-vshade"></span>';
             }
 
-            /* potong tengah ke bentuk banner, tanpa suara, maksimal 10 detik */
-            function convertBannerVideo(file) {
+            /* potong sesuai posisi crop, tanpa suara, maksimal 10 detik */
+            function convertBannerVideo(file, crop) {
                 return new Promise((resolve, reject) => {
                     const type = window.MediaRecorder && ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']
                         .find((t) => MediaRecorder.isTypeSupported(t));
@@ -3587,9 +3606,7 @@
                     video.playsInline = true;
                     video.onerror = fail;
                     video.onloadeddata = async () => {
-                        const scale = Math.max(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
-                        const w = video.videoWidth * scale, h = video.videoHeight * scale;
-                        const draw = () => ctx.drawImage(video, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+                        const draw = () => ctx.drawImage(video, crop.x, crop.y, video.videoWidth * crop.scale, video.videoHeight * crop.scale);
                         try {
                             await video.play();
                         } catch (e) {
@@ -3912,8 +3929,10 @@
                 }
                 try {
                     if (file.type.startsWith('video/')) {
+                        const crop = await cropImage(file, 720, 148);
+                        if (!crop || selectedMemberId !== target.id) return;
                         showToast('Mengonversi video, mohon tunggu...');
-                        const video = await convertBannerVideo(file);
+                        const video = await convertBannerVideo(file, crop);
                         if (selectedMemberId !== target.id) return;
                         draftBannerFile = video;
                         draftBannerPreview = URL.createObjectURL(video);
