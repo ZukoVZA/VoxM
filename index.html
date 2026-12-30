@@ -2037,6 +2037,29 @@
         .cy-video { object-fit: cover; }
         .cy-vshade { background: linear-gradient(90deg, rgba(10,10,14,0.72), rgba(14,10,14,0.53) 60%, rgba(10,10,14,0.66)); }
 
+        /* WARNA HALAMAN PROFIL = WARNA BORDER CARD */
+        @property --r { syntax: '<color>'; inherits: true; initial-value: #ff1a2b; }
+        :is(#memberModal, #editMenu) { --r: #ff1a2b; --on: #fff; }
+        :is(#memberModal, #editMenu).pf-wakil { --r: #f5c236; --on: #000; }
+        :is(#memberModal, #editMenu).pf-admin { --r: #a43cf0; }
+        :is(#memberModal, #editMenu).pf-ketua { animation: pfRainbow 6s linear infinite; --on: #000; }
+        @keyframes pfRainbow { 0%, 100% { --r: #ff2a5f; } 17% { --r: #ff8c00; } 33% { --r: #ffe600; } 50% { --r: #00e676; } 67% { --r: #00e5ff; } 83% { --r: #b45cff; } }
+        #memberModal .modal-card, #editMenu .modal-card { --r: inherit; }
+        :is(#memberModal, #editMenu) :is(.px-box, .em-row, #mmAdminWaSlot > *) { border-left-color: var(--r); }
+        #memberModal .car-view { border-color: var(--r); }
+        #memberModal .car-thumb.active { border-color: var(--r); box-shadow: 0 0 8px var(--r); }
+        #memberModal #mmAdminWaSlot > * { border-color: var(--r); background: color-mix(in srgb, var(--r) 14%, #101014); }
+        #memberModal #mmAdminWaSlot > * > :first-child { color: color-mix(in srgb, var(--r) 45%, #fff); }
+        :is(#memberModal, #editMenu) :is(#mmEditBtn, #closeMemberModalBtn, .em-btn:not(.danger), .btn-primary) { background: linear-gradient(135deg, var(--r), color-mix(in srgb, var(--r) 70%, #000)); color: var(--on); }
+        #memberModal #mmEditBtn[aria-pressed="true"] { color: var(--on); }
+
+        /* COMING SOON */
+        #soonModal { z-index: 260; }
+        #soonModal .modal-card { max-width: 320px; text-align: center; border: 2px solid #ff1a2b; border-radius: 0; background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,26,43,0.08) 22px 24px), linear-gradient(160deg, #1d0c10, #0d0d11); clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); }
+        #soonName { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.7; }
+        #soonTitle { margin: 8px 0 18px; font-size: 1.7rem; font-weight: 900; font-style: italic; letter-spacing: 0.08em; color: #fff; text-shadow: 3px 0 0 #ff1a2b; }
+        #soonModal .btn-primary { border-radius: 0; font-style: italic; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+
 </style>
 </head>
 <body>
@@ -2554,6 +2577,14 @@
                         <button id="cancelDeleteBtn" type="button" class="btn-cancel-inline" style="display: none;">Batal</button>
                     </div>
             </div>
+        </div>
+    </div>
+
+    <div id="soonModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="soonTitle">
+        <div class="modal-card">
+            <small id="soonName"></small>
+            <h2 id="soonTitle">COMING SOON</h2>
+            <button id="soonClose" type="button" class="btn-primary">OK</button>
         </div>
     </div>
 
@@ -3147,6 +3178,12 @@
                     : '';
 
                 const themeExtra = (m.role === 'admin' && (tagVal || 'Member') === 'Member') ? ' is-admin' : '';
+                /* warna halaman profil mengikuti border card */
+                const pfTheme = tagVal === 'Ketua' ? 'pf-ketua' : (tagVal === 'Wakil' ? 'pf-wakil' : (themeExtra ? 'pf-admin' : 'pf-member'));
+                [memberModal, document.getElementById('editMenu')].forEach((el) => {
+                    el.classList.remove('pf-ketua', 'pf-wakil', 'pf-admin', 'pf-member');
+                    el.classList.add(pfTheme);
+                });
                 const adminBadge = (isAdmin() && m.role === 'admin') ? '<span class="cy-admin">ADMIN</span>' : '';
 
                 mmPreview.innerHTML =
@@ -3791,6 +3828,8 @@
                 memberSearchInput.focus();
             });
 
+            document.getElementById('soonClose').addEventListener('click', () => document.getElementById('soonModal').classList.remove('open'));
+
             document.querySelectorAll('[data-menu]').forEach((el) => {
                 el.addEventListener('click', (e) => {
                     const name = el.getAttribute('data-menu');
@@ -3806,10 +3845,9 @@
                         closeMemberView();
                     } else if (name === 'Member') {
                         openMemberView();
-                    } else if (name === 'Moment' || name === 'Tentang Club') {
-                        showToast('Halaman ' + name + ' siap dihubungkan.');
                     } else {
-                        showToast('Menu "' + name + '" siap dihubungkan.');
+                        document.getElementById('soonName').textContent = name;
+                        document.getElementById('soonModal').classList.add('open');
                     }
                 });
             });
@@ -4267,6 +4305,7 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
                 closeAccountModal();
+                document.getElementById('soonModal').classList.remove('open');
                 if (document.getElementById('fieldOverlay').classList.contains('open')) {
                     closeFieldDialog();
                     return;
