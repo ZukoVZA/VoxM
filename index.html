@@ -1949,10 +1949,10 @@
         .em-btn { min-height: 34px; padding: 0 12px; border: 0; color: #fff; font-weight: 800; font-style: italic; font-size: 0.75rem; cursor: pointer; background: linear-gradient(135deg, #ff2a3a, #a3000d); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
         .em-btn.danger { background: #4a151b; }
 
-        /* FOTO PROFIL 1:1 dengan jarak lega */
-        .cy-card .cy-inner, .cy-card.static .cy-inner { height: 80px; padding-left: 104px; }
-        .cy-card .cy-avatar { left: 28px; top: 10px; bottom: auto; width: 60px; height: 60px; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-        .cy-card .cy-inner::before { left: 90px; width: 24px; }
+        /* FOTO PROFIL: bentuk miring */
+        .cy-card .cy-inner, .cy-card.static .cy-inner { height: 74px; padding-left: 106px; }
+        .cy-card .cy-avatar { left: 12px; top: 6px; bottom: auto; width: 88px; height: 62px; clip-path: polygon(29px 0, 100% 0, calc(100% - 16px) 100%, 8px 100%, 0 71%); }
+        .cy-card .cy-inner::before { left: 91px; width: 24px; }
 
         /* HALAMAN DAFTAR MEMBER */
         #memberView { background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,26,43,0.045) 22px 24px), linear-gradient(180deg, #16080b, #0a0a0d 40%); }
@@ -1965,6 +1965,29 @@
         #memberView .mv-section-title { font-style: italic; padding: 4px 16px 4px 10px; background: linear-gradient(90deg, #ff1a2b, #8f000b); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
         #memberView .mv-section-line { height: 2px; background: linear-gradient(90deg, #ff1a2b, rgba(255,26,43,0)); }
         #memberView .mv-section-count { font-style: italic; font-weight: 800; }
+
+        /* TEMA MENU UTAMA */
+        .app-wrapper .app-header { padding-bottom: 8px; border-bottom: 2px solid; border-image: linear-gradient(90deg, #ff1a2b, rgba(255,26,43,0) 45%, #ff1a2b) 1; }
+        .app-wrapper #menuBtn { border: 0; border-radius: 0; background: linear-gradient(135deg, #ff2a3a, #8f000b); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        .app-wrapper #menuBtn .corner-tl, .app-wrapper #menuBtn .corner-br { display: none; }
+        .app-wrapper #menuBtn .hamburger-lines span { background: #fff; }
+        .app-wrapper .brand-top-title { font-style: italic; font-weight: 900; }
+        .app-wrapper .tagline-text { font-style: italic; padding: 6px 14px; background: linear-gradient(90deg, rgba(255,26,43,0), rgba(255,26,43,0.35), rgba(255,26,43,0)); }
+        .app-wrapper .app-footer { font-style: italic; }
+
+        /* TEMA JENDELA SAMPING */
+        #navDrawer { border-right: 3px solid #ff1a2b; background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,26,43,0.05) 22px 24px), linear-gradient(180deg, #1c080c, #0a0a0d 45%); }
+        #navDrawer .drawer-header { border-bottom: 2px solid #ff1a2b; box-shadow: 0 4px 16px rgba(255,26,43,0.3); }
+        #navDrawer .drawer-brand-title { font-style: italic; font-weight: 900; }
+        #navDrawer .drawer-footer { border-top: 2px solid #ff1a2b; }
+        #navDrawer button:not(.cy-card) { border: 0; border-radius: 0; font-style: italic; font-weight: 800; color: #fff; background: linear-gradient(135deg, #ff2a3a, #8f000b); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        #navDrawer .drawer-account-box { border: 0; border-radius: 0; border-left: 4px solid #ff1a2b; font-style: italic; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+        #navDrawer .drawer-role-badge { border-radius: 0; transform: skewX(-12deg); }
+
+        /* card di drawer sempit: nama di baris sendiri */
+        #drawerCard .cy-line { flex-wrap: wrap; row-gap: 2px; }
+        #drawerCard .cy-line .cy-name { order: 3; flex-basis: 100%; }
+        #drawerCard .cy-arrow { display: none; }
 
 </style>
 </head>
@@ -2922,7 +2945,8 @@
                     drawerFooter.innerHTML = '<button id="openLoginBtn" type="button">Login</button>';
                 }
                 bindDrawerLoginButton();
-                document.getElementById('homeLoginBtn').style.display = currentUser ? 'none' : '';
+                document.querySelector('#homeLoginBtn .home-login-text').textContent = currentUser ? 'Logout' : 'Login';
+                document.getElementById('homeLoginBtn').setAttribute('aria-label', currentUser ? 'Logout' : 'Login');
                 renderDrawerCard();
                 const accBtn = document.getElementById('openAccountBtn');
                 if (accBtn) accBtn.addEventListener('click', openAccountModal);
@@ -3537,7 +3561,7 @@
                 if (e.target === memberModal) closeMemberModal();
             });
 
-            document.getElementById('homeLoginBtn').addEventListener('click', openLogin);
+            document.getElementById('homeLoginBtn').addEventListener('click', () => (currentUser ? handleLogout() : openLogin()));
             document.getElementById('closeAccountBtn').addEventListener('click', closeAccountModal);
             document.getElementById('accountCard').addEventListener('change', (e) => {
                 const user = e.target.selectedOptions[0].getAttribute('data-user');
