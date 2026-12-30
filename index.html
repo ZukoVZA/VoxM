@@ -2031,6 +2031,8 @@
         :is(#loginModal, #accountModal) :is(.btn-primary, .modal-close-btn) { border: 0; border-radius: 0; font-style: italic; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
         :is(#loginModal, #accountModal) .modal-close-btn { background: linear-gradient(135deg, #ff2a3a, #8f000b); }
 
+        .px-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
 </style>
 </head>
 <body>
@@ -2358,6 +2360,9 @@
             <div id="mmAdminWaSlot"></div>
             <div id="mmExtra"></div>
             <textarea id="editBioInput" hidden></textarea>
+            <input id="editJoinInput" type="hidden">
+            <input id="editCountryInput" type="hidden">
+            <input id="editProvinceInput" type="hidden">
             <input id="editCarFile" type="file" accept="image/*" hidden>
 
             <!-- Banner Proteksi Admin Lain -->
@@ -2553,6 +2558,8 @@
             <label id="fieldLabel" for="fieldText"></label>
             <input id="fieldText" type="text" class="form-input" autocomplete="off">
             <textarea id="fieldArea" class="form-input" rows="4" maxlength="300"></textarea>
+            <select id="fieldCountry" class="form-select" aria-label="Negara"></select>
+            <select id="fieldProvince" class="form-select" aria-label="Provinsi"></select>
             <select id="fieldSelect" class="form-select"><option value="Ketua">Ketua</option><option value="Wakil">Wakil</option><option value="Member">Member</option></select>
             <div class="crop-actions">
                 <button type="button" id="fieldCancel">Batal</button>
@@ -3163,6 +3170,9 @@
                 carDraft = [];
                 carIndex = 0;
                 editBioInput.value = m.bio || '';
+                editJoinInput.value = m.join_date || '';
+                editCountryInput.value = m.country || '';
+                editProvinceInput.value = m.province || '';
                 mmEditBtn.style.display = (canEditBasic(m) || canDeleteMember(m)) ? 'flex' : 'none';
                 renderAdminWaSlot(m);
                 updateModalPreview(m);
@@ -3183,8 +3193,10 @@
                     html += photoRow('Foto Profil', 'av', draftAvatarPreview, removeAvatarConfirm) +
                         photoRow('Banner', 'bn', draftBannerPreview, removeBannerConfirm) +
                         row('Nickname Game', editNameInput.value, btn('name', 'Ubah')) +
-                        row('Keterangan / Hobi', editBioInput.value || '-', btn('bio', 'Ubah')) +
-                        [0, 1, 2].map((i) => photoRow('Mobil Favorit ' + (i + 1), 'car' + i, carUrl(m, i), false)).join('');
+                        row('Keterangan', editBioInput.value || '-', btn('bio', 'Ubah')) +
+                        row('Asal', originText(), btn('origin', 'Ubah')) +
+                        (full ? row('Bergabung di Club', formatJoinDate(editJoinInput.value), btn('join', 'Ubah')) : '') +
+                        [0, 1, 2].map((i) => photoRow('Album ' + (i + 1), 'car' + i, carUrl(m, i), false)).join('');
                 }
                 if (full) {
                     html += row('ID Game', editGameIdInput.value || '-', btn('gameid', 'Ubah')) +
@@ -3210,6 +3222,32 @@
             let carIndex = 0;
             let carSlot = 0;
 
+            /* ===== Tanggal bergabung & asal (negara Asia / provinsi) ===== */
+            const ASIA = {"Indonesia":"Aceh,Sumatera Utara,Sumatera Barat,Riau,Kepulauan Riau,Jambi,Sumatera Selatan,Bangka Belitung,Bengkulu,Lampung,DKI Jakarta,Jawa Barat,Banten,Jawa Tengah,DI Yogyakarta,Jawa Timur,Bali,Nusa Tenggara Barat,Nusa Tenggara Timur,Kalimantan Barat,Kalimantan Tengah,Kalimantan Selatan,Kalimantan Timur,Kalimantan Utara,Sulawesi Utara,Gorontalo,Sulawesi Tengah,Sulawesi Barat,Sulawesi Selatan,Sulawesi Tenggara,Maluku,Maluku Utara,Papua,Papua Barat,Papua Barat Daya,Papua Selatan,Papua Tengah,Papua Pegunungan","Afghanistan":"Badakhshān,Bādghīs,Baghlān,Balkh,Bāmyān,Dāykundī,Farāh,Fāryāb,Ghaznī,Ghōr,Helmand,Herāt,Jowzjān,Kābul,Kandahār,Kāpīsā,Khōst,Kunar,Kunduz,Laghmān,Lōgar,Nangarhār,Nīmrōz,Nūristān,Paktīkā,Paktiyā,Panjshayr,Parwān,Samangān,Sar-e Pul,Takhār,Uruzgān,Wardak,Zābul","Arab Saudi":"'Asīr,Al Bāḩah,Al Ḩudūd ash Shamālīyah,Al Jawf,Al Madīnah al Munawwarah,Al Qaşīm,Ar Riyāḑ,Ash Sharqīyah,Ḩā'il,Jāzān,Makkah al Mukarramah,Najrān,Tabūk","Armenia":"Aragac̣otn,Ararat,Armavir,Erevan,Geġark'unik',Kotayk',Loṙi,Širak,Syunik',Tavuš,Vayoć Jor","Azerbaijan":"Abşeron,Ağcabәdi,Ağdam,Ağdaş,Ağstafa,Ağsu,Astara,Babək,Bakı,Balakən,Beyləqan,Bərdə,Biləsuvar,Cəbrayıl,Cəlilabad,Culfa,Daşkəsən,Füzuli,Gədəbəy,Goranboy,Göyçay,Göygöl,Gәncә,Hacıqabul,İmişli,İsmayıllı,Kǝngǝrli,Kəlbəcər,Kürdəmir,Laçın,Lerik,Lənkəran,Lәnkәran,Masallı,Mingәçevir,Naftalan,Naxçıvan,Neftçala,Oğuz,Ordubad,Qax,Qazax,Qobustan,Quba,Qubadlı,Qusar,Qәbәlә,Saatlı,Sabirabad,Şabran,Şahbuz,Salyan,Şamaxı,Samux,Şirvan,Siyәzәn,Sumqayıt,Şuşa,Sәdәrәk,Şәki,Şәmkir,Şәrur,Tovuz,Tәrtәr,Ucar,Xaçmaz,Xankәndi,Xızı,Xocalı,Xocavәnd,Yardımlı,Yevlax,Zaqatala,Zәngilan,Zәrdab","Bahrain":"Al Janūbīyah,Al Manāmah,Al Muḩarraq,Al Wusţá,Ash Shamālīyah","Bangladesh":"Bagerhat,Bandarban,Barguna,Barisal,Bhola,Bogra,Brahmanbaria,Chandpur,Chittagong,Chuadanga,Comilla,Cox's Bazar,Dhaka,Dinajpur,Faridpur,Feni,Gaibandha,Gazipur,Gopalganj,Habiganj,Jaipurhat,Jamalpur,Jessore,Jhalakati,Jhenaidah,Khagrachari,Khulna,Kishoreganj,Kurigram,Kushtia,Lakshmipur,Lalmonirhat,Madaripur,Magura,Manikganj,Meherpur,Moulvibazar,Munshiganj,Mymensingh,Naogaon,Narail,Narayanganj,Narsingdi,Natore,Nawabganj,Netrakona,Nilphamari,Noakhali,Pabna,Panchagarh,Patuakhali,Pirojpur,Rajbari,Rajshahi,Rangamati,Rangpur,Satkhira,Shariatpur,Sherpur,Sirajganj,Sunamganj,Sylhet,Tangail,Thakurgaon","Bhutan":"Bumthang,Chhukha,Dagana,Gasa,Ha,Lhuentse,Monggar,Paro,Pemagatshel,Punakha,Samdrup Jongkha,Samtse,Sarpang,Thimphu,Trashi Yangtse,Trashigang,Trongsa,Tsirang,Wangdue Phodrang,Zhemgang","Brunei":"Belait,Brunei-Muara,Temburong,Tutong","Filipina":"Abra,Agusan del Norte,Agusan del Sur,Aklan,Albay,Antike,Apayao,Aurora,Basilan,Bataan,Batanes,Batangas,Benget,Biliran,Bohol,Bukidnon,Bulacan,Cagayan,Camarines Norte,Camarines Sur,Camiguin,Capiz,Catanduanes,Cavite,Cebu,Compostela Valley,Cotabato,Davao del Norte,Davao del Sur,Davao Oriental,Dinagat Islands,Eastern Samar,Gimaras,Hilagang Iloko,Hilagang Lanaw,Hilagang Samar,Hilagang Sambuwangga,Hilagang Surigaw,Ifugao,Ilocos Sur,Iloilo,Isabela,Kalinga,Kanlurang Mindoro,Kanlurang Misamis,Kanlurang Negros,Katimogang Leyte,Keson,Kirino,La Union,Laguna,Lalawigang Bulubundukin,Lanao del Sur,Leyte,Magindanaw,Marinduke,Masbate,Mindoro Oriental,Misamis Oriental,Negros Oriental,Nueva Ecija,Nueva Vizcaya,Palawan,Pampanga,Pangasinan,Risal,Romblon,Samar,Sambales,Sambuwangga Sibugay,Sarangani,Sikihor,Sorsogon,South Cotabato,Sultan Kudarat,Sulu,Surigao del Sur,Tarlac,Tawi-Tawi,Timog Sambuwangga","Georgia":"Abkhazia,Ajaria,Guria,Imereti,K'akheti,Kvemo Kartli,Mtskheta-Mtianeti,Rach'a-Lechkhumi-Kvemo Svaneti,Samegrelo-Zemo Svaneti,Samtskhe-Javakheti,Shida Kartli,Tbilisi","India":"Andaman and Nicobar Islands,Andhra Pradesh,Arunachal Pradesh,Assam,Bihar,Chandigarh,Chhattisgarh,Dadra and Nagar Haveli,Daman and Diu,Delhi,Goa,Gujarat,Haryana,Himachal Pradesh,Jammu and Kashmir,Jharkhand,Karnataka,Kerala,Lakshadweep,Madhya Pradesh,Maharashtra,Manipur,Meghalaya,Mizoram,Nagaland,Odisha,Puducherry,Punjab,Rajasthan,Sikkim,Tamil Nadu,Telangana,Tripura,Uttar Pradesh,Uttarakhand,West Bengal","Irak":"Al Anbār,Al Başrah,Al Muthanná,Al Qādisīyah,An Najaf,Arbīl,As Sulaymānīyah,Bābil,Baghdād,Dahūk,Dhī Qār,Diyālá,Karbalā',Kirkūk,Maysān,Nīnawá,Şalāḩ ad Dīn,Wāsiţ","Iran":"Alborz,Ardabīl,Āz̄arbāyjān-e Gharbī,Āz̄arbāyjān-e Sharqī,Būshehr,Chahār Maḩāll va Bakhtīārī,Eşfahān,Fārs,Gīlān,Golestān,Hamadān,Hormozgān,Īlām,Kermān,Kermānshāh,Khorāsān-e Janūbī,Khorāsān-e Razavī,Khorāsān-e Shemālī,Khūzestān,Kohgīlūyeh va Būyer Aḩmad,Kordestān,Lorestān,Markazī,Māzandarān,Qazvīn,Qom,Semnān,Sīstān va Balūchestān,Tehrān,Yazd,Zanjān","Israel":"Central District,Haifa,Jerusalem,Northern District,Southern District,Tel Aviv","Jepang":"Aichi,Akita,Aomori,Chiba,Ehime,Fukui,Fukuoka,Fukushima,Gifu,Gunma,Hiroshima,Hokkaido,Hyogo,Ibaraki,Ishikawa,Iwate,Kagawa,Kagoshima,Kanagawa,Kochi,Kumamoto,Kyoto,Mie,Miyagi,Miyazaki,Nagano,Nagasaki,Nara,Niigata,Oita,Okayama,Okinawa,Osaka,Saga,Saitama,Shiga,Shimane,Shizuoka,Tochigi,Tokushima,Tôkyô,Tottori,Toyama,Wakayama,Yamagata,Yamaguchi,Yamanashi","Kamboja":"Baat Dambang,Bântéay Méanchey,Kampong Chaam,Kampong Chhnang,Kâmpóng Spœ,Kâmpóng Thum,Kampot,Kandaal,Kaoh Kong,Krâchéh,Krong Kaeb,Krŏng Pailĭn,Krŏng Preăh Sihanouk,Môndól Kiri,Ŏtdâr Méanchey,Phnom Penh,Pousaat,Preăh Vihéar,Prey Veaeng,Rotanak Kiri,Siem Reab,Stoĕng Trêng,Svaay Rieng,Taakaev","Kazakhstan":"Akmolinskaja oblast',Aktjubinskaja oblast',Almatinskaja oblast',Almaty,Astana,Atyraū oblysy,Batys Qazaqstan oblysy,Južno-Kazahstanskaja oblast',Karagandinskaja oblast',Kostanajskaja oblast',Kyzylordinskaja oblast',Mangghystaū oblysy,Pavlodar oblysy,Severo-Kazahstanskaja oblast',Shyghys Qazaqstan oblysy,Žambylskaja oblast'","Kirgizstan":"Batken,Bishkek,Chü,Džalal-Abadskaja oblast',Gorod Oš,Issyk-Kul'skaja oblast',Naryn,Osh,Talas","Korea Selatan":"Busan Gwang'yeogsi,Ch'ungch'ǒngbuk-do,Ch'ungch'ǒngnam-do,Cheju-do,Chǒllabuk-do,Chǒllanam-do,Daegu Gwang'yeogsi,Daejeon Gwang'yeogsi,Gang'weondo,Gwangju Gwang'yeogsi,Gyeonggido,Gyeongsangbugdo,Gyeongsangnamdo,Inch'ǒn-Kwangyǒkshi,Sejong,Seoul-T'ǔkpyǒlshi,Ulsan Gwang'yeogsi","Korea Utara":"Chagang-do,Hamgyǒng-bukto,Hamgyǒng-namdo,Hwanghae-bukto,Hwanghae-namdo,Kangweonto,Nasǒn,P'yǒngan-bukto,P'yǒngan-namdo,P'yǒngyang,Ryangkangto","Kuwait":"Al Aḩmadī,Al Farwānīyah,Al Jahrā’,Al Kuwayt,Ḩawallī,Mubārak al Kabīr","Laos":"Attapu,Bokèo,Bolikhamxai,Champasak,Houaphan,Khammouan,Louang Namtha,Louangphabang,Oudomsai,Phôngsali,Salavan,Savannakhét,Sayaboury,Sékong,Vientiane,Xaisômboun,Xiangkhouang","Lebanon":"Aakkâr,Al Biqā‘,Al Janūb,An Nabaţīyah,Ash Shimāl,Baalbek-Hermel,Bayrūt,Jabal Lubnān","Maladewa":"Addu Atholhu,Alifu Alifu,Alifu Dhaalu,Baa,Central,Dhaalu,Dhekunu,Faadhippolhu,Faafu,Felidhu Atholhu,Fuvammulah,Gaafu Alifu,Gaafu Dhaalu,Haa Alifu,Haa Dhaalu,Hadhdhunmathi,Kaafu,Kolhumadulu,Maale,Maalhosmadulu Uthuruburi,Mathi-Dhekunu,Mathi-Uthuru,Medhu-Dhekunu,Medhu-Uthuru,Meemu,Miladhunmadulu Dhekunuburi,Miladhunmadulu Uthuruburi,North","Malaysia":"Johor,Kedah,Kelantan,Melaka,Negeri Sembilan,Pahang,Perak,Perlis,Pulau Pinang,Sabah,Sarawak,Selangor,Terengganu,Wilayah Persekutuan Kuala Lumpur,Wilayah Persekutuan Labuan,Wilayah Persekutuan Putrajaya","Mongolia":"Arhangay,Bayan-Ölgiy,Bayanhongor,Bulgan,Darhan uul,Dornod,Dornogovĭ,Dundgovĭ,Dzavhan,Govĭ-Altay,Govĭ-Sümber,Hentiy,Hovd,Hövsgöl,Ömnögovĭ,Orhon,Övörhangay,Selenge,Sühbaatar,Töv,Ulaanbaatar,Uvs","Myanmar":"Ayeyawady,Bago,Chin,Kachin,Kayah,Kayin,Magway,Mandalay,Mon,Nay Pyi Taw,Rakhine,Sagaing,Shan,Taninthayi,Yangon","Nepal":"Koshi,Madhesh,Bagmati,Gandaki,Lumbini,Karnali,Sudurpashchim","Oman":"Ad Dākhilīyah,Al Bāţinah,Al Buraymī,Al Wusţá,Ash Sharqīyah,Az̧ Z̧āhirah,Masqaţ,Musandam,Z̧ufār","Pakistan":"Azad Kashmir,Balochistan,Federally Administered Tribal Areas,Gilgit-Baltistān,Islāmābād,Khaībar Pakhtūnkhwā,Panjāb,Sindh","Palestina":"Al Khalīl,Al Quds,Arīḩā wa al Aghwār,Bayt Laḩm,Dayr al Balaḩ,Gaza,Janīn,Khan Yunis,Nablus,North Gaza,Qalqilya,Rafah,Ramallah,Salfit,Tubas,Tulkarm","Qatar":"Ad Dawḩah,Al Khawr wa adh Dhakhīrah,Al Wakrah,Ar Rayyān,Ash Shamāl,Az̧ Z̧a‘āyin,Umm Şalāl","Singapura":"Central Singapore,North East,North West,South East,South West","Siprus":"Ammochostos,Baf,Girne,Larnaka,Lefkoşa,Lemesos","Sri Lanka":"Basnāhira paḷāta,Central Province,Chappirakamuva mākāṇam,Dakuṇu paḷāta,Eastern Province,North Central Province,North Western Province,Northern Province,Ūvā mākāṇam","Suriah":"Al Ḩasakah,Al Lādhiqīyah,Al Qunayţirah,Ar Raqqah,As Suwaydā',Dar'ā,Dayr az Zawr,Dimashq,Ḩalab,Ḩamāh,Ḩimş,Idlib,Rīf Dimashq,Ţarţūs","Taiwan":"Changhua,Chiayi,Hsinchu,Hualien,Ilan,Kaohsiung,Keelung,Miaoli,Nantou,Penghu,Pingtung,Taichung,Tainan,Taipei,Taitung,Taoyuan,Yunlin","Tajikistan":"Dushanbe,Khatlon,Kŭhistoni Badakhshon,Sughd","Thailand":"Amnat Charoen,Ang Thong,Bueng Kan,Buri Ram,Chachoengsao,Chai Nat,Chaiyaphum,Chanthaburi,Chiang Mai,Chiang Rai,Chon Buri,Chumphon,Kalasin,Kamphaeng Phet,Kanchanaburi,Khon Kaen,Krabi,Krung Thep Maha Nakhon,Lampang,Lamphun,Loei,Lop Buri,Mae Hong Son,Maha Sarakham,Mukdahan,Nakhon Nayok,Nakhon Pathom,Nakhon Phanom,Nakhon Ratchasima,Nakhon Sawan,Nakhon Si Thammarat,Nan,Narathiwat,Nong Bua Lam Phu,Nong Khai,Nonthaburi,Pathum Thani,Pattani,Phangnga,Phatthalung,Phatthaya,Phayao,Phetchabun,Phetchaburi,Phichit,Phitsanulok,Phra Nakhon Si Ayutthaya,Phrae,Phuket,Prachin Buri,Prachuap Khiri Khan,Ranong,Ratchaburi,Rayong,Roi Et,Sa Kaeo,Sakon Nakhon,Samut Prakan,Samut Sakhon,Samut Songkhram,Saraburi,Satun,Si Sa Ket,Sing Buri,Songkhla,Sukhothai,Suphan Buri,Surat Thani,Surin,Tak,Trang,Trat,Ubon Ratchathani,Udon Thani,Uthai Thani,Uttaradit,Yala,Yasothon","Timor Leste":"Aileu,Ainaro,Baucau,Bobonaro,Cova Lima,Díli,Ermera,Lautém,Likisá,Manatuto,Manufahi,Oecussi,Vikeke","Tiongkok":"Anhui,Aomen,Beijing,Chongqing,Fujian,Gansu,Guangdong,Guangxi,Guizhou,Hainan,Hebei,Heilongjiang,Henan,Hong Kong,Hubei,Hunan,Jiangsu,Jiangxi,Jilin,Liaoning,Nei Mongol,Ningxia,Qinghai,Shaanxi,Shandong,Shanghai,Shanxi,Sichuan,Taiwan,Tianjin,Xinjiang,Xizang,Yunnan,Zhejiang","Turki":"Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkâri,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kilis,Kırıkkale,Kırklareli,Kırşehir,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Şanlıurfa,Siirt,Sinop,Sivas,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak","Turkmenistan":"Ahal,Aşgabat,Balkan,Daşoguz,Lebap,Mary","Uni Emirat Arab":"'Ajmān,Abū Z̧aby,Al Fujayrah,Ash Shāriqah,Dubayy,Ra's al Khaymah,Umm al Qaywayn","Uzbekistan":"Andijon,Buxoro,Farg‘ona,Jizzax,Namangan,Navoiy,Qashqadaryo,Qoraqalpog‘iston Respublikasi,Samarqand,Sirdaryo,Surxondaryo,Toshkent,Xorazm","Vietnam":"An Giang,Bà Rịa - Vũng Tàu,Bắc Giang,Bắc Kạn,Bạc Liêu,Bắc Ninh,Bến Tre,Bình Định,Bình Dương,Bình Phước,Bình Thuận,Cà Mau,Can Tho,Cao Bằng,Da Nang,Đắk Lắk,Đắk Nông,Điện Biên,Ðồng Nai,Ðồng Tháp,Gia Lai,Hà Giang,Hà Nam,Ha Noi,Hà Tĩnh,Hải Dương,Hai Phong,Hậu Giang,Ho Chi Minh,Hòa Bình,Hưng Yên,Khánh Hòa,Kiến Giang,Kon Tum,Lai Châu,Lâm Ðồng,Lạng Sơn,Lào Cai,Long An,Nam Ðịnh,Nghệ An,Ninh Bình,Ninh Thuận,Phú Thọ,Phú Yên,Quảng Bình,Quảng Nam,Quảng Ngãi,Quảng Ninh,Quảng Trị,Sóc Trăng,Sơn La,Tây Ninh,Thái Bình,Thái Nguyên,Thanh Hóa,Thừa Thiên-Huế,Tiền Giang,Trà Vinh,Tuyên Quang,Vĩnh Long,Vĩnh Phúc,Yên Bái","Yaman":"'Adan,'Amrān,Abyān,Aḑ Ḑāli',Al Bayḑā',Al Ḩudaydah,Al Jawf,Al Mahrah,Al Maḩwīt,Amānat al ‘Āşimah,Dhamār,Ḩaḑramawt,Ḩajjah,Ibb,Laḩij,Ma'rib,Raymah,Şāʻdah,Şanʻā',Shabwah,Tāʻizz","Yordania":"‘Ammān,Al Balqā',Al ʽAqabah,Al Karak,Al Mafraq,Aţ Ţafīlah,Az Zarqā',ʽAjlūn,Irbid,Jarash,Ma'ān,Mādabā"};
+            const editJoinInput = document.getElementById('editJoinInput');
+            const editCountryInput = document.getElementById('editCountryInput');
+            const editProvinceInput = document.getElementById('editProvinceInput');
+            const fieldCountry = document.getElementById('fieldCountry');
+            const fieldProvince = document.getElementById('fieldProvince');
+
+            function formatJoinDate(value) {
+                const date = new Date(value + 'T00:00:00');
+                return !value || isNaN(date) ? 'Belum diisi' : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            }
+            function originText() {
+                return [editCountryInput.value, editProvinceInput.value].filter(Boolean).join(' / ') || 'Belum diisi';
+            }
+            function fillSelect(select, list, placeholder, value) {
+                select.innerHTML = '<option value="">' + placeholder + '</option>' +
+                    list.map((n) => '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>').join('');
+                select.value = value || '';
+            }
+            function fillProvinces(value) {
+                const list = ASIA[fieldCountry.value] ? ASIA[fieldCountry.value].split(',') : [];
+                fillSelect(fieldProvince, list, 'Pilih provinsi', value);
+            }
+            fieldCountry.addEventListener('change', () => fillProvinces(''));
+
             function carUrl(m, i) {
                 if (carDraft[i] !== undefined) return carDraft[i] ? carDraft[i].url : '';
                 return safeImageUrl(m['car' + (i + 1) + '_url']) || '';
@@ -3220,14 +3258,18 @@
                 const main = carUrl(m, carIndex);
                 const thumbs = [0, 1, 2].map((i) => {
                     const url = carUrl(m, i);
-                    return '<button type="button" class="car-thumb' + (i === carIndex ? ' active' : '') + '" data-car="' + i + '" aria-label="Foto mobil ' + (i + 1) + '">' +
+                    return '<button type="button" class="car-thumb' + (i === carIndex ? ' active' : '') + '" data-car="' + i + '" aria-label="Foto album ' + (i + 1) + '">' +
                         (url ? '<img src="' + escapeHtml(url) + '" alt="">' : (i + 1)) + '</button>';
                 }).join('');
                 document.getElementById('mmExtra').innerHTML =
-                    '<div class="px-box"><small>Keterangan / Hobi</small><p>' + escapeHtml(bio || 'Belum diisi') + '</p></div>' +
-                    '<div class="px-title">Mobil Favorit</div>' +
+                    '<div class="px-box"><small>Keterangan</small><p>' + escapeHtml(bio || 'Belum diisi') + '</p></div>' +
+                    '<div class="px-grid">' +
+                        '<div class="px-box"><small>Bergabung di Club</small><p>' + escapeHtml(formatJoinDate(editJoinInput.value)) + '</p></div>' +
+                        '<div class="px-box"><small>Asal</small><p>' + escapeHtml(originText()) + '</p></div>' +
+                    '</div>' +
+                    '<div class="px-title">Album</div>' +
                     '<div class="car-view">' +
-                        (main ? '<img class="car-main" src="' + escapeHtml(main) + '" alt="Mobil favorit">' : '<span class="car-empty">Belum ada foto</span>') +
+                        (main ? '<img class="car-main" src="' + escapeHtml(main) + '" alt="Foto album">' : '<span class="car-empty">Belum ada foto</span>') +
                         '<div class="car-thumbs">' + thumbs + '</div>' +
                     '</div>';
             }
@@ -3265,7 +3307,9 @@
                     note: ['Note (Samping Tag)', editNoteInput],
                     sort: ['Urutan (Sort)', editSortInput],
                     wa: ['No. WhatsApp', editWaInput],
-                    bio: ['Keterangan / Pesan / Hobi', editBioInput]
+                    bio: ['Keterangan', editBioInput],
+                    join: ['Tanggal Bergabung', editJoinInput],
+                    origin: ['Asal (Negara / Provinsi)', editCountryInput]
                 };
                 if (!map[field]) return;
                 fieldTarget = map[field][1];
@@ -3276,9 +3320,15 @@
                 const area = document.getElementById('fieldArea');
                 area.style.display = isBio ? 'block' : 'none';
                 area.value = editBioInput.value;
-                text.style.display = (isTag || isBio) ? 'none' : 'block';
+                const isOrigin = field === 'origin';
+                fieldCountry.style.display = fieldProvince.style.display = isOrigin ? 'block' : 'none';
+                if (isOrigin) {
+                    fillSelect(fieldCountry, Object.keys(ASIA), 'Pilih negara', editCountryInput.value);
+                    fillProvinces(editProvinceInput.value);
+                }
+                text.style.display = (isTag || isBio || isOrigin) ? 'none' : 'block';
                 select.style.display = isTag ? 'block' : 'none';
-                text.type = field === 'sort' ? 'number' : 'text';
+                text.type = field === 'sort' ? 'number' : (field === 'join' ? 'date' : 'text');
                 (isTag ? select : text).value = fieldTarget.value;
                 document.getElementById('fieldLabel').textContent = map[field][0];
                 document.getElementById('fieldOverlay').classList.add('open');
@@ -3733,7 +3783,12 @@
                 if (!m || !fieldTarget) return closeFieldDialog();
                 const el = document.getElementById(fieldTarget === editTagSelect ? 'fieldSelect' : (fieldTarget === editBioInput ? 'fieldArea' : 'fieldText'));
                 if (fieldTarget === editNameInput && !el.value.trim()) return showToast('Nickname wajib diisi.');
-                fieldTarget.value = el.value.trim();
+                if (fieldTarget === editCountryInput) {
+                    editCountryInput.value = fieldCountry.value;
+                    editProvinceInput.value = fieldProvince.value;
+                } else {
+                    fieldTarget.value = el.value.trim();
+                }
                 closeFieldDialog();
                 renderAdminWaSlot(m);
                 updateModalPreview(m);
@@ -3909,6 +3964,9 @@
 
                     /* kolom baru hanya dikirim jika diubah */
                     if (editBioInput.value.trim() !== String(m.bio || '')) payload.bio = editBioInput.value.trim();
+                    if (editCountryInput.value !== String(m.country || '')) payload.country = editCountryInput.value || null;
+                    if (editProvinceInput.value !== String(m.province || '')) payload.province = editProvinceInput.value || null;
+                    if (canEditAdminFields(m) && editJoinInput.value !== String(m.join_date || '')) payload.join_date = editJoinInput.value || null;
                     const oldCars = [];
                     for (let i = 0; i < 3; i++) {
                         if (carDraft[i] === undefined) continue;
