@@ -2018,18 +2018,18 @@
         #fieldArea { resize: vertical; }
 
         /* TEMA LOGIN & BUAT AKUN */
-        #loginModal .modal-card, #accountModal .modal-card {
+        #loginModal .modal-card, #accountModal .modal-card, #addMemberModal .modal-card {
             border: 2px solid #ff1a2b; border-radius: 0; box-shadow: none;
             clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px);
             background: linear-gradient(135deg, transparent 18px, #ff1a2b 18px 23px, transparent 23px) top left / 40px 40px no-repeat,
                 linear-gradient(315deg, transparent 18px, #ff1a2b 18px 23px, transparent 23px) bottom right / 40px 40px no-repeat,
                 linear-gradient(160deg, #1d0c10, #101014 35%, #0d0d11);
         }
-        :is(#loginModal, #accountModal) .modal-title { font-style: italic; font-weight: 900; }
-        :is(#loginModal, #accountModal) .form-input, :is(#loginModal, #accountModal) .form-select { border-radius: 0; border: 0; border-left: 4px solid #ff1a2b; background-color: #17131a; }
-        :is(#loginModal, #accountModal) .form-label { font-style: italic; font-weight: 800; }
-        :is(#loginModal, #accountModal) :is(.btn-primary, .modal-close-btn) { border: 0; border-radius: 0; font-style: italic; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
-        :is(#loginModal, #accountModal) .modal-close-btn { background: linear-gradient(135deg, #ff2a3a, #8f000b); }
+        :is(#loginModal, #accountModal, #addMemberModal) .modal-title { font-style: italic; font-weight: 900; }
+        :is(#loginModal, #accountModal, #addMemberModal) .form-input, :is(#loginModal, #accountModal, #addMemberModal) .form-select { border-radius: 0; border: 0; border-left: 4px solid #ff1a2b; background-color: #17131a; }
+        :is(#loginModal, #accountModal, #addMemberModal) .form-label { font-style: italic; font-weight: 800; }
+        :is(#loginModal, #accountModal, #addMemberModal) :is(.btn-primary, .modal-close-btn) { border: 0; border-radius: 0; font-style: italic; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        :is(#loginModal, #accountModal, #addMemberModal) .modal-close-btn { background: linear-gradient(135deg, #ff2a3a, #8f000b); }
 
         .px-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
@@ -2059,6 +2059,11 @@
         #soonName { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.7; }
         #soonTitle { margin: 8px 0 18px; font-size: 1.7rem; font-weight: 900; font-style: italic; letter-spacing: 0.08em; color: #fff; text-shadow: 3px 0 0 #ff1a2b; }
         #soonModal .btn-primary { border-radius: 0; font-style: italic; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+
+        /* TAMBAH MEMBER: header tetap, form yang scroll */
+        #addMemberModal .modal-card { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 30px; }
+        #addMemberModal .modal-header { flex-shrink: 0; }
+        #addMemberModal #addMemberForm { min-height: 0; overflow-y: auto; overflow-x: hidden; }
 
 </style>
 </head>
