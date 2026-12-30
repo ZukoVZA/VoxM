@@ -1822,7 +1822,6 @@
         .cy-card.theme-wakil { --edge: linear-gradient(135deg, #8c5d00, #fff3b0 40%, #f5c236 65%, #9b6a00); }
         .cy-outer { display: block; padding: 2px; background: var(--edge); clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%); }
         .cy-inner { position: relative; display: flex; align-items: center; height: 70px; padding: 0 20px 0 92px; background-color: #120d10; background-size: cover; background-position: center; clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 50%, calc(100% - 17px) 100%, 17px 100%, 0 50%); }
-        .cy-inner::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 4px), linear-gradient(115deg, transparent 72%, rgba(255,26,43,0.22) 72% 76%, transparent 76% 79%, rgba(255,26,43,0.14) 79% 81%, transparent 81%); }
         .cy-avatar { position: absolute; left: 0; top: 0; bottom: 0; width: 96px; display: flex; align-items: center; justify-content: center; overflow: hidden; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent 100%); mask-image: linear-gradient(90deg, #000 62%, transparent 100%); background: linear-gradient(135deg, #2a1016, #0e0e13); }
         .cy-avatar img { width: 100%; height: 100%; object-fit: cover; }
         .cy-avatar b { font-size: 1.15rem; font-style: italic; }
@@ -1854,6 +1853,49 @@
             clip-path: polygon(7px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
         }
         .hex-btn .btn-label, .cy-card .cy-name { font-style: italic; }
+
+        /* TOMBOL LOGIN KECIL */
+        .member-row { display: flex; gap: 8px; width: 100%; }
+        .member-row > .hex-btn { flex: 1; min-width: 0; }
+        .member-row > #homeLoginBtn { flex: 0 0 84px; --tl: 20px; --bl: 8px; --tr: 9px; --br: 17px; }
+        #homeLoginBtn .hex-btn-inner { display: flex; align-items: center; justify-content: center; }
+        .home-login-text { font-size: 0.8rem; font-weight: 800; font-style: italic; color: #fff; }
+
+        /* FOTO PROFIL: lebih lebar, terpisah jelas dari banner */
+        .cy-card .cy-inner { padding-left: 118px; padding-right: 14px; }
+        .cy-card .cy-avatar { z-index: 2; width: 120px; -webkit-mask-image: none; mask-image: none; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+        .cy-card .cy-avatar::after { content: ""; position: absolute; inset: 0; background: var(--edge); clip-path: polygon(calc(100% - 4px) 0, 100% 0, calc(100% - 18px) 100%, calc(100% - 22px) 100%); }
+        .cy-card .cy-arrow { margin-left: 2px; }
+        .cy-card .cy-line .cy-name { font-size: 0.9rem; }
+
+        /* TAG: bentuk sama dengan badge Admin */
+        .cy-card .cy-admin, .cy-card .cy-line > .role-tag, .cy-card .cy-line > .role-tag-wrap { display: inline-block; border-radius: 0; transform: skewX(-12deg); animation: none; box-shadow: none; }
+        .cy-card .cy-admin, .cy-card .cy-line .role-tag { padding: 2px 6px; font-size: 0.56rem; font-weight: 800; line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 0; }
+        .cy-card .cy-line .role-tag.member { border: 0; }
+
+        /* MENGKILAP (Ketua & Wakil) */
+        .cy-card.theme-ketua .cy-outer::before, .cy-card.theme-wakil .cy-outer::before { content: ""; position: absolute; z-index: 4; top: 0; bottom: 0; left: -40%; width: 28%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.45), transparent); animation: cyShine 3s ease-in-out infinite; }
+        @keyframes cyShine { 0% { left: -40%; } 60%, 100% { left: 130%; } }
+
+        /* KETUA: rainbow bergerak */
+        .cy-card.theme-ketua { --edge: linear-gradient(90deg, #ff2a5f, #ff8c00, #ffe600, #00e676, #00e5ff, #651fff, #ff2aff, #ff2a5f); }
+        .cy-card.theme-ketua .cy-outer, .cy-card.theme-ketua .cy-outer::after, .cy-card.theme-ketua .cy-tab, .cy-card.theme-ketua .cy-avatar::after, .cy-card.theme-ketua .role-tag-wrap { background: var(--edge) 0 0 / 200% 100%; animation: cyRainbow 3s linear infinite; }
+        .cy-card.theme-ketua .role-tag-wrap { padding: 2px; }
+        .cy-card.theme-ketua .role-tag-wrap .role-tag { display: block; border: 0; background: #000; text-shadow: none; box-shadow: none; animation: none; }
+        .cy-card.theme-ketua .role-tag-wrap .role-tag::after { content: none; }
+        .cy-card.theme-ketua .role-tag-wrap .role-tag { color: transparent; background: linear-gradient(#000, #000) padding-box; position: relative; }
+        .cy-card.theme-ketua .role-tag-wrap .role-tag { font-size: 0; }
+        .cy-card.theme-ketua .role-tag-wrap .role-tag::before { content: "KETUA"; position: static; display: block; font-size: 0.56rem; background: var(--edge) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: cyRainbow 3s linear infinite; }
+        @keyframes cyRainbow { to { background-position: -200% 0; } }
+
+        /* WAKIL: emas */
+        .cy-card.theme-wakil .cy-line .role-tag.wakil { border: 0; color: #000; -webkit-text-fill-color: #000; text-shadow: none; background: linear-gradient(135deg, #c99a1e, #fff1a8 45%, #f5c236 70%, #b8860b); }
+
+        /* MEMBER + ADMIN: ungu */
+        .cy-card.is-admin { --edge: linear-gradient(135deg, #b45cff, #6a0dad 50%, #c77dff); }
+        .cy-card.is-admin .cy-line .role-tag.member, .cy-card.is-admin .cy-admin { background: #8a2be2; color: #fff; }
+
+        @media (prefers-reduced-motion: reduce) { .cy-card *, .cy-card *::before, .cy-card *::after { animation: none !important; } }
 
 </style>
 </head>
@@ -1933,6 +1975,7 @@
             <!-- 3 TOMBOL MENU UTAMA: MEMBER -> MOMENT -> TENTANG CLUB -->
             <nav class="menu-list" aria-label="Menu Utama">
                 <!-- 1. Member -->
+                <div class="member-row">
                 <button type="button" class="hex-btn" data-menu="Member">
                     <div class="hex-btn-outer">
                         <div class="hex-btn-inner">
@@ -1947,6 +1990,11 @@
                     </div>
                     <span class="hex-btn-tab"></span>
                 </button>
+                <button type="button" class="hex-btn" id="homeLoginBtn" aria-label="Login">
+                    <div class="hex-btn-outer"><div class="hex-btn-inner"><span class="home-login-text">Login</span></div></div>
+                    <span class="hex-btn-tab"></span>
+                </button>
+                </div>
 
                 <!-- 2. Moment -->
                 <button type="button" class="hex-btn" data-menu="Moment">
@@ -2795,6 +2843,7 @@
                     drawerFooter.innerHTML = '<button id="openLoginBtn" type="button">Login</button>';
                 }
                 bindDrawerLoginButton();
+                document.getElementById('homeLoginBtn').style.display = currentUser ? 'none' : '';
                 renderDrawerCard();
                 const accBtn = document.getElementById('openAccountBtn');
                 if (accBtn) accBtn.addEventListener('click', openAccountModal);
@@ -2841,7 +2890,7 @@
                     : '';
                 const admin = (isAdmin() && m.role === 'admin') ? '<span class="cy-admin">ADMIN</span>' : '';
                 return (
-                    '<button type="button" class="cy-card ' + getThemeClass(m.tag) + '" data-member-id="' + escapeHtml(m.id) + '">' +
+                    '<button type="button" class="cy-card ' + getThemeClass(m.tag) + (m.role === 'admin' && (m.tag || 'Member') === 'Member' ? ' is-admin' : '') + '" data-member-id="' + escapeHtml(m.id) + '">' +
                         '<span class="cy-outer"><span class="cy-inner"' + bannerStyle + '>' +
                             '<span class="cy-avatar">' + avatarInner + '</span>' +
                             '<span class="cy-info">' +
@@ -3392,6 +3441,7 @@
             });
 
             mmPreview.addEventListener('click', handleProfileEditClick);
+            document.getElementById('homeLoginBtn').addEventListener('click', openLogin);
             document.getElementById('closeAccountBtn').addEventListener('click', closeAccountModal);
             document.getElementById('accountCard').addEventListener('change', (e) => {
                 const user = e.target.selectedOptions[0].getAttribute('data-user');
