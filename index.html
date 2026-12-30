@@ -2065,6 +2065,17 @@
         #addMemberModal .modal-header { flex-shrink: 0; }
         #addMemberModal #addMemberForm { min-height: 0; overflow-y: auto; overflow-x: hidden; }
 
+        /* LOG AKTIVITAS */
+        #navDrawer #drawerCard { flex: 0 0 auto; }
+        #drawerLog { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 16px 10px; }
+        #drawerLog[hidden] { display: none; }
+        #drawerLog ~ * { margin-top: auto; }
+        .log-head { padding: 4px 16px 4px 10px; align-self: flex-start; margin-bottom: 8px; font-size: 0.68rem; font-weight: 900; font-style: italic; letter-spacing: 0.14em; text-transform: uppercase; background: linear-gradient(90deg, #ff1a2b, #8f000b); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+        #logList { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+        .log-item { margin-bottom: 6px; padding: 7px 10px; background: rgba(255,255,255,0.05); border-left: 3px solid #ff1a2b; }
+        .log-item p { margin: 0; font-size: 0.76rem; line-height: 1.4; overflow-wrap: anywhere; }
+        .log-item small { font-size: 0.62rem; opacity: 0.6; }
+
 </style>
 </head>
 <body>
@@ -2338,6 +2349,10 @@
         </div>
 
         <nav class="drawer-nav" id="drawerCard"></nav>
+        <section id="drawerLog" hidden>
+            <div class="log-head">Log Aktivitas</div>
+            <div id="logList"></div>
+        </section>
 
         <div id="drawerFooter" class="drawer-footer">
             <button id="openLoginBtn" type="button">Login</button>
@@ -3001,7 +3016,32 @@
                 }
             }
 
+            /* log aktivitas (dicatat oleh trigger Supabase, hanya admin) */
+            async function loadActivityLog() {
+                const section = document.getElementById('drawerLog');
+                const list = document.getElementById('logList');
+                section.hidden = !isAdmin();
+                if (section.hidden) {
+                    list.innerHTML = '';
+                    return;
+                }
+                try {
+                    const client = await ensureSupabaseClient();
+                    const { data, error } = await client.from('activity_logs')
+                        .select('*').order('created_at', { ascending: false }).limit(50);
+                    if (error) throw error;
+                    if (!isAdmin()) return;
+                    list.innerHTML = (data || []).map((l) =>
+                        '<div class="log-item"><p><b>' + escapeHtml(l.actor) + '</b> ' + escapeHtml(l.action) + ' <b>' + escapeHtml(l.target) + '</b></p>' +
+                        '<small>' + escapeHtml(new Date(l.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })) + '</small></div>'
+                    ).join('') || '<p class="drawer-empty">Belum ada aktivitas.</p>';
+                } catch (e) {
+                    list.innerHTML = '<p class="drawer-empty">Log belum bisa dimuat.</p>';
+                }
+            }
+
             function renderDrawerCard() {
+                loadActivityLog();
                 const box = document.getElementById('drawerCard');
                 const me = currentMember && (members.find((m) => m.id === currentMember.id) || currentMember);
                 box.innerHTML = me ? renderMemberCardHtml(me)
