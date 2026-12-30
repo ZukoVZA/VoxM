@@ -1864,7 +1864,6 @@
         /* FOTO PROFIL: lebih lebar, terpisah jelas dari banner */
         .cy-card .cy-inner { padding-left: 118px; padding-right: 14px; }
         .cy-card .cy-avatar { z-index: 2; width: 120px; -webkit-mask-image: none; mask-image: none; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
-        .cy-card .cy-inner::before { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: 110px; width: 26px; transform: skewX(-14.4deg); pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,0.9), rgba(0,0,0,0.45) 40%, transparent); }
         .cy-card .cy-arrow { margin-left: 2px; }
         .cy-card .cy-line .cy-name { font-size: 0.9rem; }
 
@@ -1952,7 +1951,6 @@
         /* FOTO PROFIL: bentuk miring */
         .cy-card .cy-inner, .cy-card.static .cy-inner { height: 74px; padding-left: 106px; }
         .cy-card .cy-avatar { left: 12px; top: 6px; bottom: auto; width: 88px; height: 62px; clip-path: polygon(29px 0, 100% 0, calc(100% - 16px) 100%, 8px 100%, 0 71%); }
-        .cy-card .cy-inner::before { left: 91px; width: 24px; }
 
         /* HALAMAN DAFTAR MEMBER */
         #memberView { background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,26,43,0.045) 22px 24px), linear-gradient(180deg, #16080b, #0a0a0d 40%); }
@@ -1988,6 +1986,17 @@
         #drawerCard .cy-line { flex-wrap: wrap; row-gap: 2px; }
         #drawerCard .cy-line .cy-name { order: 3; flex-basis: 100%; }
         #drawerCard .cy-arrow { display: none; }
+
+        #editMenu .modal-card { display: flex; flex-direction: column; overflow: hidden; padding: 20px 18px 30px; }
+        #editMenu .modal-header { flex-shrink: 0; }
+        #editMenu .em-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+        .em-head-actions { display: flex; align-items: stretch; gap: 8px; }
+        #editMenu #saveMemberBtn { width: auto; margin: 0; padding: 0 16px; min-height: 36px; font-size: 0.75rem; letter-spacing: 0.08em; }
+
+        /* cegah geser ke samping (efek kilap berada di luar card) */
+        .cy-outer { overflow: hidden; }
+        #navDrawer, #drawerCard { overflow-x: hidden; }
+        #memberView .mv-scroll { overflow-x: hidden; }
 
 </style>
 </head>
@@ -2485,15 +2494,19 @@
         <div class="modal-card">
             <div class="modal-header">
                 <h2 id="editMenuTitle" class="modal-title">Edit Profil</h2>
-                <button id="editMenuClose" type="button" class="modal-close-btn" aria-label="Tutup">&times;</button>
+                <div class="em-head-actions">
+                    <button id="saveMemberBtn" type="submit" form="editMemberForm" class="btn-primary" style="display: none;">Simpan</button>
+                    <button id="editMenuClose" type="button" class="modal-close-btn" aria-label="Tutup">&times;</button>
+                </div>
             </div>
+            <div class="em-scroll">
             <div id="editMenuList"></div>
             <div id="editMemberError" class="inline-error" style="margin-top: 12px;"></div>
-            <button id="saveMemberBtn" type="submit" form="editMemberForm" class="btn-primary" style="display: none; margin-top: 12px;">Simpan Perubahan</button>
             <div class="danger-row">
                         <button id="deleteMemberBtn" type="button" class="btn-danger">Hapus Member</button>
                         <button id="cancelDeleteBtn" type="button" class="btn-cancel-inline" style="display: none;">Batal</button>
                     </div>
+            </div>
         </div>
     </div>
 
@@ -2989,7 +3002,7 @@
                     ? '<img src="' + escapeHtml(av) + '" alt="" loading="lazy">'
                     : '<b>' + escapeHtml(getInitials(m.display_name)) + '</b>';
                 const bannerStyle = bn
-                    ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.9) 0%, rgba(14,10,14,0.66) 60%, rgba(10,10,14,0.82) 100%), url(\'' + escapeHtml(bn) + '\');"'
+                    ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.72) 0%, rgba(14,10,14,0.53) 60%, rgba(10,10,14,0.66) 100%), url(\'' + escapeHtml(bn) + '\');"'
                     : '';
                 const admin = (isAdmin() && m.role === 'admin') ? '<span class="cy-admin">ADMIN</span>' : '';
                 return (
@@ -3079,7 +3092,7 @@
                     ? '<img src="' + escapeHtml(av) + '" alt="' + escapeHtml(nameVal) + '">'
                     : escapeHtml(getInitials(nameVal));
                 const bannerStyle = bn
-                    ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.78) 0%, rgba(16,16,22,0.62) 60%, rgba(12,12,16,0.88) 100%), url(\'' + escapeHtml(bn) + '\');"'
+                    ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.72) 0%, rgba(14,10,14,0.53) 60%, rgba(10,10,14,0.66) 100%), url(\'' + escapeHtml(bn) + '\');"'
                     : '';
 
                 const themeExtra = (m.role === 'admin' && (tagVal || 'Member') === 'Member') ? ' is-admin' : '';
@@ -3820,7 +3833,7 @@
                     editMemberError.classList.add('show');
                 } finally {
                     saveMemberBtn.disabled = false;
-                    saveMemberBtn.textContent = 'Simpan Perubahan';
+                    saveMemberBtn.textContent = 'Simpan';
                 }
             });
 
