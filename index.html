@@ -3036,9 +3036,12 @@
                         '<small>' + escapeHtml(new Date(l.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })) + '</small></div>'
                     ).join('') || '<p class="drawer-empty">Belum ada aktivitas.</p>';
                 } catch (e) {
-                    list.innerHTML = '<p class="drawer-empty">Log belum bisa dimuat.</p>';
+                    list.innerHTML = '<p class="drawer-empty">Log belum bisa dimuat: ' + escapeHtml(e.message || 'error') + '</p>';
                 }
             }
+
+            /* muat ulang log setiap menu samping dibuka */
+            document.getElementById('menuBtn').addEventListener('click', () => loadActivityLog());
 
             function renderDrawerCard() {
                 loadActivityLog();
