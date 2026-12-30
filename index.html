@@ -2033,6 +2033,10 @@
 
         .px-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+        .cy-video, .cy-vshade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .cy-video { object-fit: cover; }
+        .cy-vshade { background: linear-gradient(90deg, rgba(10,10,14,0.72), rgba(14,10,14,0.53) 60%, rgba(10,10,14,0.66)); }
+
 </style>
 </head>
 <body>
@@ -2392,7 +2396,7 @@
                         <label class="form-label">Banner Custom</label>
                         <div class="upload-row">
                             <label class="file-upload-label" for="editBannerFile">Upload Banner</label>
-                            <input id="editBannerFile" type="file" accept="image/*" style="display:none;">
+                            <input id="editBannerFile" type="file" accept="image/*,video/*" style="display:none;">
                             <button id="removeBannerBtn" type="button" class="btn-remove-photo">Hapus Banner</button>
                         </div>
                     </div>
@@ -2751,7 +2755,7 @@
 
             function safeImageUrl(url) {
                 const raw = String(url || '').trim();
-                if (/^https?:\/\//i.test(raw) || raw.startsWith('data:image/')) {
+                if (/^https?:\/\//i.test(raw) || raw.startsWith('data:image/') || raw.startsWith('blob:')) {
                     return raw;
                 }
                 return '';
@@ -3047,13 +3051,14 @@
                 const avatarInner = av
                     ? '<img src="' + escapeHtml(av) + '" alt="" loading="lazy">'
                     : '<b>' + escapeHtml(getInitials(m.display_name)) + '</b>';
-                const bannerStyle = bn
+                const bannerStyle = (bn && !isVideoUrl(bn))
                     ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.72) 0%, rgba(14,10,14,0.53) 60%, rgba(10,10,14,0.66) 100%), url(\'' + escapeHtml(bn) + '\');"'
                     : '';
                 const admin = (isAdmin() && m.role === 'admin') ? '<span class="cy-admin">ADMIN</span>' : '';
                 return (
                     '<button type="button" class="cy-card ' + getThemeClass(m.tag) + (m.role === 'admin' && (m.tag || 'Member') === 'Member' ? ' is-admin' : '') + '" data-member-id="' + escapeHtml(m.id) + '">' +
                         '<span class="cy-outer"><span class="cy-inner"' + bannerStyle + '>' +
+                            (bn && isVideoUrl(bn) ? bannerVideoHtml(bn) : '') +
                             '<span class="cy-avatar">' + avatarInner + '</span>' +
                             '<span class="cy-info">' +
                                 '<span class="cy-line">' + buildTagHtml(m.tag) + '<span class="cy-name">' + escapeHtml(m.display_name) + '</span>' + admin + '</span>' +
@@ -3137,7 +3142,7 @@
                 const avatarInner = av
                     ? '<img src="' + escapeHtml(av) + '" alt="' + escapeHtml(nameVal) + '">'
                     : escapeHtml(getInitials(nameVal));
-                const bannerStyle = bn
+                const bannerStyle = (bn && !isVideoUrl(bn))
                     ? ' style="background-image: linear-gradient(90deg, rgba(10,10,14,0.72) 0%, rgba(14,10,14,0.53) 60%, rgba(10,10,14,0.66) 100%), url(\'' + escapeHtml(bn) + '\');"'
                     : '';
 
@@ -3147,6 +3152,7 @@
                 mmPreview.innerHTML =
                     '<div class="cy-card static ' + themeCls + themeExtra + '">' +
                         '<span class="cy-outer"><span class="cy-inner"' + bannerStyle + '>' +
+                            (bn && isVideoUrl(bn) ? bannerVideoHtml(bn) : '') +
                             '<span class="cy-avatar">' + (av ? avatarInner : '<b>' + avatarInner + '</b>') + '</span>' +
                             '<span class="cy-info">' +
                                 '<span class="cy-line">' + buildTagHtml(tagVal) + '<span class="cy-name">' + escapeHtml(nameVal) + '</span>' + adminBadge + '</span>' +
@@ -3556,15 +3562,76 @@
                 }
             }
 
+            /* ===== Banner video ===== */
+            function isVideoUrl(url) {
+                return /^blob:/.test(url) || /\.(webm|mp4)(\?|$)/i.test(url);
+            }
+            function bannerVideoHtml(url) {
+                return '<video class="cy-video" src="' + escapeHtml(url) + '" muted loop playsinline preload="metadata" aria-hidden="true"></video><span class="cy-vshade"></span>';
+            }
+
+            /* potong tengah ke bentuk banner, tanpa suara, maksimal 10 detik */
+            function convertBannerVideo(file) {
+                return new Promise((resolve, reject) => {
+                    const type = window.MediaRecorder && ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']
+                        .find((t) => MediaRecorder.isTypeSupported(t));
+                    const canvas = document.createElement('canvas');
+                    if (!type || !canvas.captureStream) return reject(new Error('Browser ini tidak bisa mengonversi video.'));
+                    canvas.width = 720;
+                    canvas.height = 148;
+                    const ctx = canvas.getContext('2d');
+                    const video = document.createElement('video');
+                    const src = URL.createObjectURL(file);
+                    const fail = () => { URL.revokeObjectURL(src); reject(new Error('Video tidak bisa diproses.')); };
+                    video.muted = true;
+                    video.playsInline = true;
+                    video.onerror = fail;
+                    video.onloadeddata = async () => {
+                        const scale = Math.max(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
+                        const w = video.videoWidth * scale, h = video.videoHeight * scale;
+                        const draw = () => ctx.drawImage(video, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+                        try {
+                            await video.play();
+                        } catch (e) {
+                            return fail();
+                        }
+                        draw();
+                        const chunks = [];
+                        const recorder = new MediaRecorder(canvas.captureStream(24), { mimeType: type, videoBitsPerSecond: 700000 });
+                        recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+                        recorder.onstop = () => {
+                            video.pause();
+                            URL.revokeObjectURL(src);
+                            const blob = new Blob(chunks, { type: type.split(';')[0] });
+                            blob.size ? resolve(blob) : reject(new Error('Konversi video gagal.'));
+                        };
+                        const started = performance.now();
+                        const tick = () => {
+                            draw();
+                            const elapsed = performance.now() - started;
+                            if (video.ended || video.currentTime >= 10 || elapsed >= 15000) return recorder.stop();
+                            requestAnimationFrame(tick);
+                        };
+                        video.loop = false;
+                        recorder.start();
+                        requestAnimationFrame(tick);
+                    };
+                    video.src = src;
+                });
+            }
+
             async function uploadImageFile(member, file, kind, maxW, maxH) {
                 const client = await ensureSupabaseClient();
                 if (!client) throw new Error('Koneksi Supabase tidak tersedia.');
-                const compressed = await compressImageToBlob(file, maxW, maxH, kind === 'avatar' ? 0.82 : 0.8);
+                const isVideo = String(file.type).startsWith('video/');
+                const compressed = isVideo ? { blob: file } : await compressImageToBlob(file, maxW, maxH, kind === 'avatar' ? 0.82 : 0.8);
+                const contentType = isVideo ? file.type : 'image/jpeg';
+                const ext = isVideo ? (file.type === 'video/mp4' ? '.mp4' : '.webm') : '.jpg';
                 const folder = member.user_id ? member.user_id : ('members/' + member.id);
-                const path = folder + '/' + kind + '_' + Date.now() + '.jpg';
+                const path = folder + '/' + kind + '_' + Date.now() + ext;
                 const { error } = await client.storage
                     .from(STORAGE_BUCKET)
-                    .upload(path, compressed.blob, { contentType: 'image/jpeg', upsert: true });
+                    .upload(path, compressed.blob, { contentType, upsert: true });
                 if (error) throw error;
                 const { data } = client.storage.from(STORAGE_BUCKET).getPublicUrl(path);
                 return data.publicUrl;
@@ -3712,7 +3779,13 @@
                     const name = el.getAttribute('data-menu');
                     if (el.tagName === 'A') e.preventDefault();
                     closeDrawer();
-                    if (name === 'Beranda') {
+                    const links = {
+                        TikTok: 'https://vm.tiktok.com/ZS9mUMLD6s7hC-gk1OM/',
+                        WhatsApp: 'https://chat.whatsapp.com/GtbEFGwPEMR2jVlSy3x8Mb'
+                    };
+                    if (links[name]) {
+                        window.open(links[name], '_blank', 'noopener,noreferrer');
+                    } else if (name === 'Beranda') {
                         closeMemberView();
                     } else if (name === 'Member') {
                         openMemberView();
@@ -3838,6 +3911,17 @@
                     return;
                 }
                 try {
+                    if (file.type.startsWith('video/')) {
+                        showToast('Mengonversi video, mohon tunggu...');
+                        const video = await convertBannerVideo(file);
+                        if (selectedMemberId !== target.id) return;
+                        draftBannerFile = video;
+                        draftBannerPreview = URL.createObjectURL(video);
+                        removeBannerFlag = false;
+                        updateModalPreview(target);
+                        showToast('Video siap (' + Math.round(video.size / 1024) + ' KB). Tekan Simpan.');
+                        return;
+                    }
                     const cropped = await cropImage(file, 900, 164);
                     if (!cropped || selectedMemberId !== target.id) return;
                     const res = await compressImageToBlob(cropped, 900, 360, 0.8);
@@ -4293,6 +4377,21 @@
                     /* Background init error never blocks UI */
                 }
             })();
+        
+            /* video banner diputar hanya saat terlihat */
+            const videoWatcher = new IntersectionObserver((entries) => {
+                entries.forEach((en) => {
+                    en.target.muted = true;
+                    if (en.isIntersecting) en.target.play().catch(() => {});
+                    else en.target.pause();
+                });
+            });
+            new MutationObserver(() => {
+                document.querySelectorAll('.cy-video:not([data-watched])').forEach((v) => {
+                    v.dataset.watched = '1';
+                    videoWatcher.observe(v);
+                });
+            }).observe(document.body, { childList: true, subtree: true });
         });
     </script>
 </body>
