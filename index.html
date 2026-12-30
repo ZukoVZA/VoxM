@@ -1864,7 +1864,7 @@
         /* FOTO PROFIL: lebih lebar, terpisah jelas dari banner */
         .cy-card .cy-inner { padding-left: 118px; padding-right: 14px; }
         .cy-card .cy-avatar { z-index: 2; width: 120px; -webkit-mask-image: none; mask-image: none; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
-        .cy-card .cy-avatar::after { content: ""; position: absolute; inset: 0; background: var(--edge); clip-path: polygon(calc(100% - 4px) 0, 100% 0, calc(100% - 18px) 100%, calc(100% - 22px) 100%); }
+        .cy-card .cy-inner::before { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: 110px; width: 26px; transform: skewX(-14.4deg); pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,0.9), rgba(0,0,0,0.45) 40%, transparent); }
         .cy-card .cy-arrow { margin-left: 2px; }
         .cy-card .cy-line .cy-name { font-size: 0.9rem; }
 
@@ -1879,7 +1879,7 @@
 
         /* KETUA: rainbow bergerak */
         .cy-card.theme-ketua { --edge: linear-gradient(90deg, #ff2a5f, #ff8c00, #ffe600, #00e676, #00e5ff, #651fff, #ff2aff, #ff2a5f); }
-        .cy-card.theme-ketua .cy-outer, .cy-card.theme-ketua .cy-outer::after, .cy-card.theme-ketua .cy-tab, .cy-card.theme-ketua .cy-avatar::after, .cy-card.theme-ketua .role-tag-wrap { background: var(--edge) 0 0 / 200% 100%; animation: cyRainbow 3s linear infinite; }
+        .cy-card.theme-ketua .cy-outer, .cy-card.theme-ketua .cy-outer::after, .cy-card.theme-ketua .cy-tab, .cy-card.theme-ketua .role-tag-wrap { background: var(--edge) 0 0 / 200% 100%; animation: cyRainbow 3s linear infinite; }
         .cy-card.theme-ketua .role-tag-wrap { padding: 2px; }
         .cy-card.theme-ketua .role-tag-wrap .role-tag { display: block; border: 0; background: #000; text-shadow: none; box-shadow: none; animation: none; }
         .cy-card.theme-ketua .role-tag-wrap .role-tag::after { content: none; }
