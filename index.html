@@ -1998,6 +1998,39 @@
         #navDrawer, #drawerCard { overflow-x: hidden; }
         #memberView .mv-scroll { overflow-x: hidden; }
 
+        /* PROFIL: header tetap */
+        #memberModal .modal-card { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 30px; }
+        #memberModal .modal-header { flex-shrink: 0; }
+        #memberModal .mm-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+
+        /* KETERANGAN & MOBIL FAVORIT */
+        .px-box { margin-top: 10px; padding: 10px 12px; background: rgba(255,255,255,0.05); border-left: 4px solid #ff1a2b; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+        .px-box small { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; }
+        .px-box p { margin: 4px 0 0; font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .px-title { margin: 14px 0 6px; font-size: 0.72rem; font-weight: 900; font-style: italic; letter-spacing: 0.12em; text-transform: uppercase; }
+        .car-view { position: relative; width: 100%; aspect-ratio: 2 / 1; overflow: hidden; background: linear-gradient(135deg, #2a1016, #101014); border: 2px solid #ff1a2b; }
+        .car-main { width: 100%; height: 100%; object-fit: cover; }
+        .car-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-style: italic; opacity: 0.6; }
+        .car-thumbs { position: absolute; top: 0; bottom: 0; right: 2.5%; width: 11%; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+        .car-thumb { width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden; border: 2px solid rgba(255,255,255,0.55); background: rgba(0,0,0,0.6); color: #fff; font-weight: 800; cursor: pointer; }
+        .car-thumb.active { border-color: #ff1a2b; box-shadow: 0 0 8px #ff1a2b; }
+        .car-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        #fieldArea { resize: vertical; }
+
+        /* TEMA LOGIN & BUAT AKUN */
+        #loginModal .modal-card, #accountModal .modal-card {
+            border: 2px solid #ff1a2b; border-radius: 0; box-shadow: none;
+            clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px);
+            background: linear-gradient(135deg, transparent 18px, #ff1a2b 18px 23px, transparent 23px) top left / 40px 40px no-repeat,
+                linear-gradient(315deg, transparent 18px, #ff1a2b 18px 23px, transparent 23px) bottom right / 40px 40px no-repeat,
+                linear-gradient(160deg, #1d0c10, #101014 35%, #0d0d11);
+        }
+        :is(#loginModal, #accountModal) .modal-title { font-style: italic; font-weight: 900; }
+        :is(#loginModal, #accountModal) .form-input, :is(#loginModal, #accountModal) .form-select { border-radius: 0; border: 0; border-left: 4px solid #ff1a2b; background-color: #17131a; }
+        :is(#loginModal, #accountModal) .form-label { font-style: italic; font-weight: 800; }
+        :is(#loginModal, #accountModal) :is(.btn-primary, .modal-close-btn) { border: 0; border-radius: 0; font-style: italic; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        :is(#loginModal, #accountModal) .modal-close-btn { background: linear-gradient(135deg, #ff2a3a, #8f000b); }
+
 </style>
 </head>
 <body>
@@ -2316,12 +2349,16 @@
                     <button id="closeMemberModalBtn" type="button" class="modal-close-btn" aria-label="Tutup Profil">&times;</button>
                 </div>
             </div>
+            <div class="mm-scroll">
 
             <!-- Live Preview Card -->
             <div id="mmPreview"></div>
 
             <!-- Slot WhatsApp (HANYA diisi DOM jika Admin) -->
             <div id="mmAdminWaSlot"></div>
+            <div id="mmExtra"></div>
+            <textarea id="editBioInput" hidden></textarea>
+            <input id="editCarFile" type="file" accept="image/*" hidden>
 
             <!-- Banner Proteksi Admin Lain -->
             <div id="mmProtectedBanner" class="mm-protected-banner">
@@ -2395,6 +2432,7 @@
                 </form>
             </div>
 
+            </div>
         </div>
     </div>
 
@@ -2514,6 +2552,7 @@
         <form id="fieldForm" class="crop-box">
             <label id="fieldLabel" for="fieldText"></label>
             <input id="fieldText" type="text" class="form-input" autocomplete="off">
+            <textarea id="fieldArea" class="form-input" rows="4" maxlength="300"></textarea>
             <select id="fieldSelect" class="form-select"><option value="Ketua">Ketua</option><option value="Wakil">Wakil</option><option value="Member">Member</option></select>
             <div class="crop-actions">
                 <button type="button" id="fieldCancel">Batal</button>
@@ -3112,6 +3151,7 @@
 
                 removeAvatarBtn.disabled = !av;
                 removeBannerBtn.disabled = !bn;
+                renderProfileExtra(m);
                 if (document.getElementById('editMenu').classList.contains('open')) renderEditMenu();
             }
 
@@ -3120,6 +3160,9 @@
                 const m = members.find((item) => item.id === selectedMemberId);
                 if (!m) return;
                 document.getElementById('editMenu').classList.remove('open');
+                carDraft = [];
+                carIndex = 0;
+                editBioInput.value = m.bio || '';
                 mmEditBtn.style.display = (canEditBasic(m) || canDeleteMember(m)) ? 'flex' : 'none';
                 renderAdminWaSlot(m);
                 updateModalPreview(m);
@@ -3139,7 +3182,9 @@
                 if (basic) {
                     html += photoRow('Foto Profil', 'av', draftAvatarPreview, removeAvatarConfirm) +
                         photoRow('Banner', 'bn', draftBannerPreview, removeBannerConfirm) +
-                        row('Nickname Game', editNameInput.value, btn('name', 'Ubah'));
+                        row('Nickname Game', editNameInput.value, btn('name', 'Ubah')) +
+                        row('Keterangan / Hobi', editBioInput.value || '-', btn('bio', 'Ubah')) +
+                        [0, 1, 2].map((i) => photoRow('Mobil Favorit ' + (i + 1), 'car' + i, carUrl(m, i), false)).join('');
                 }
                 if (full) {
                     html += row('ID Game', editGameIdInput.value || '-', btn('gameid', 'Ubah')) +
@@ -3158,6 +3203,60 @@
                 document.getElementById('editMenu').classList.add('open');
             }
 
+            /* ===== Keterangan & Mobil Favorit ===== */
+            const editBioInput = document.getElementById('editBioInput');
+            const editCarFile = document.getElementById('editCarFile');
+            let carDraft = [];      /* undefined = tetap, null = hapus, {blob,url} = baru */
+            let carIndex = 0;
+            let carSlot = 0;
+
+            function carUrl(m, i) {
+                if (carDraft[i] !== undefined) return carDraft[i] ? carDraft[i].url : '';
+                return safeImageUrl(m['car' + (i + 1) + '_url']) || '';
+            }
+
+            function renderProfileExtra(m) {
+                const bio = editBioInput.value.trim();
+                const main = carUrl(m, carIndex);
+                const thumbs = [0, 1, 2].map((i) => {
+                    const url = carUrl(m, i);
+                    return '<button type="button" class="car-thumb' + (i === carIndex ? ' active' : '') + '" data-car="' + i + '" aria-label="Foto mobil ' + (i + 1) + '">' +
+                        (url ? '<img src="' + escapeHtml(url) + '" alt="">' : (i + 1)) + '</button>';
+                }).join('');
+                document.getElementById('mmExtra').innerHTML =
+                    '<div class="px-box"><small>Keterangan / Hobi</small><p>' + escapeHtml(bio || 'Belum diisi') + '</p></div>' +
+                    '<div class="px-title">Mobil Favorit</div>' +
+                    '<div class="car-view">' +
+                        (main ? '<img class="car-main" src="' + escapeHtml(main) + '" alt="Mobil favorit">' : '<span class="car-empty">Belum ada foto</span>') +
+                        '<div class="car-thumbs">' + thumbs + '</div>' +
+                    '</div>';
+            }
+
+            document.getElementById('mmExtra').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-car]');
+                const m = members.find((item) => item.id === selectedMemberId);
+                if (!btn || !m) return;
+                carIndex = Number(btn.getAttribute('data-car'));
+                renderProfileExtra(m);
+            });
+
+            editCarFile.addEventListener('change', async () => {
+                const file = editCarFile.files && editCarFile.files[0];
+                const target = members.find((item) => item.id === selectedMemberId);
+                editCarFile.value = '';
+                if (!file || !target) return;
+                try {
+                    const cropped = await cropImage(file, 900, 450);
+                    if (!cropped || selectedMemberId !== target.id) return;
+                    const res = await compressImageToBlob(cropped, 900, 450, 0.8);
+                    carDraft[carSlot] = { blob: cropped, url: res.dataUrl };
+                    carIndex = carSlot;
+                    updateModalPreview(target);
+                } catch (err) {
+                    showToast(err.message || 'Gagal memproses gambar.');
+                }
+            });
+
             function openFieldDialog(field) {
                 const map = {
                     name: ['Nickname Game', editNameInput],
@@ -3165,14 +3264,19 @@
                     tag: ['Tag', editTagSelect],
                     note: ['Note (Samping Tag)', editNoteInput],
                     sort: ['Urutan (Sort)', editSortInput],
-                    wa: ['No. WhatsApp', editWaInput]
+                    wa: ['No. WhatsApp', editWaInput],
+                    bio: ['Keterangan / Pesan / Hobi', editBioInput]
                 };
                 if (!map[field]) return;
                 fieldTarget = map[field][1];
                 const isTag = field === 'tag';
                 const text = document.getElementById('fieldText');
                 const select = document.getElementById('fieldSelect');
-                text.style.display = isTag ? 'none' : 'block';
+                const isBio = field === 'bio';
+                const area = document.getElementById('fieldArea');
+                area.style.display = isBio ? 'block' : 'none';
+                area.value = editBioInput.value;
+                text.style.display = (isTag || isBio) ? 'none' : 'block';
                 select.style.display = isTag ? 'block' : 'none';
                 text.type = field === 'sort' ? 'number' : 'text';
                 (isTag ? select : text).value = fieldTarget.value;
@@ -3196,6 +3300,8 @@
                 else if (key === 'bn') editBannerFile.click();
                 else if (key === 'xav') { removeAvatarBtn.disabled = false; removeAvatarBtn.click(); updateModalPreview(m); }
                 else if (key === 'xbn') { removeBannerBtn.disabled = false; removeBannerBtn.click(); updateModalPreview(m); }
+                else if (/^car\d$/.test(key)) { carSlot = Number(key.slice(3)); editCarFile.click(); }
+                else if (/^xcar\d$/.test(key)) { carDraft[Number(key.slice(4))] = null; updateModalPreview(m); }
                 else openFieldDialog(key);
             }
 
@@ -3625,7 +3731,7 @@
                 e.preventDefault();
                 const m = members.find((item) => item.id === selectedMemberId);
                 if (!m || !fieldTarget) return closeFieldDialog();
-                const el = fieldTarget === editTagSelect ? document.getElementById('fieldSelect') : document.getElementById('fieldText');
+                const el = document.getElementById(fieldTarget === editTagSelect ? 'fieldSelect' : (fieldTarget === editBioInput ? 'fieldArea' : 'fieldText'));
                 if (fieldTarget === editNameInput && !el.value.trim()) return showToast('Nickname wajib diisi.');
                 fieldTarget.value = el.value.trim();
                 closeFieldDialog();
@@ -3801,6 +3907,16 @@
                         payload.sort_order = parseSortOrder(editSortInput.value);
                     }
 
+                    /* kolom baru hanya dikirim jika diubah */
+                    if (editBioInput.value.trim() !== String(m.bio || '')) payload.bio = editBioInput.value.trim();
+                    const oldCars = [];
+                    for (let i = 0; i < 3; i++) {
+                        if (carDraft[i] === undefined) continue;
+                        const col = 'car' + (i + 1) + '_url';
+                        payload[col] = carDraft[i] ? await uploadImageFile(m, carDraft[i].blob, 'car' + (i + 1), 900, 450) : null;
+                        if (m[col]) oldCars.push(m[col]);
+                    }
+
                     const { data: updated, error } = await client.from('members').update(payload).eq('id', m.id).select('id');
                     if (error) throw error;
                     if (!updated || !updated.length) throw new Error('Perubahan ditolak (tidak ada izin).');
@@ -3808,6 +3924,7 @@
                     let fileLeft = false;
                     if (m.avatar_url && m.avatar_url !== nextAvatarUrl) fileLeft = !(await removeOldStorageFile(m.avatar_url));
                     if (m.banner_url && m.banner_url !== nextBannerUrl) fileLeft = !(await removeOldStorageFile(m.banner_url)) || fileLeft;
+                    for (const url of oldCars) fileLeft = !(await removeOldStorageFile(url)) || fileLeft;
 
                     const waChanged = editWaInput.value.trim() !== String(memberContactsMap[m.id] || '').trim();
                     if (canEditAdminFields(m) && waChanged) {
@@ -3863,6 +3980,7 @@
                     let fileLeft = false;
                     if (target.avatar_url) fileLeft = !(await removeOldStorageFile(target.avatar_url));
                     if (target.banner_url) fileLeft = !(await removeOldStorageFile(target.banner_url)) || fileLeft;
+                    for (const url of [target.car1_url, target.car2_url, target.car3_url]) if (url) fileLeft = !(await removeOldStorageFile(url)) || fileLeft;
                     delete memberContactsMap[selectedMemberId];
                     await loadMembers();
                     closeMemberModal();
