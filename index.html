@@ -1913,7 +1913,7 @@
         .cy-wrap .mm-x.bn { right: 2px; }
 
         /* HALAMAN PROFIL: potongan tajam */
-        #memberModal .modal-card {
+        #memberModal .modal-card, #editMenu .modal-card {
             --r: #ff1a2b; border: 0; border-radius: 0; box-shadow: none;
             clip-path: polygon(30px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 30px), calc(100% - 30px) 100%, 12px 100%, 0 calc(100% - 12px), 0 30px);
             background:
@@ -1929,14 +1929,42 @@
                 linear-gradient(var(--r), var(--r)) right / 2px calc(100% - 56px) no-repeat,
                 linear-gradient(160deg, #1d0c10, #101014 35%, #0d0d11);
         }
-        #memberModal .modal-title { font-style: italic; }
-        #memberModal .modal-close-btn, #memberModal .mm-pen, #memberModal .mm-x, #memberModal .mm-plus, #memberModal .btn-primary, #memberModal .danger-row button, #memberModal .mm-wa-slot button, #memberModal #mmAdminWaSlot button, #memberModal #mmAdminWaSlot a {
+        :is(#memberModal, #editMenu) .modal-title { font-style: italic; }
+        :is(#memberModal, #editMenu) .modal-close-btn, #memberModal .mm-pen, #memberModal .mm-x, #memberModal .mm-plus, :is(#memberModal, #editMenu) .btn-primary, :is(#memberModal, #editMenu) .danger-row button, #memberModal .mm-wa-slot button, #memberModal #mmAdminWaSlot button, #memberModal #mmAdminWaSlot a {
             border-radius: 0; font-style: italic;
             clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
         }
         #memberModal .modal-close-btn, #memberModal .mm-pen { border: 0; background: linear-gradient(135deg, #ff2a3a, #a3000d); }
         #memberModal #mmEditBtn[aria-pressed="true"] { background: #fff; color: #c4000f; }
         #memberModal #mmAdminWaSlot > * { border-radius: 0; clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); border-left: 4px solid #ff1a2b; }
+
+        /* POP UP EDIT */
+        #editMenu { position: fixed; inset: 0; z-index: 230; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,0.85); }
+        #editMenu.open { display: flex; }
+        #editMenu .modal-card { width: 100%; max-width: 440px; max-height: 90%; overflow-y: auto; padding: 20px 18px; }
+        .em-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 6px; background: rgba(255,255,255,0.05); border-left: 3px solid #ff1a2b; }
+        .em-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .em-text small { font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.65; }
+        .em-text b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.88rem; }
+        .em-btn { min-height: 34px; padding: 0 12px; border: 0; color: #fff; font-weight: 800; font-style: italic; font-size: 0.75rem; cursor: pointer; background: linear-gradient(135deg, #ff2a3a, #a3000d); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+        .em-btn.danger { background: #4a151b; }
+
+        /* FOTO PROFIL 1:1 dengan jarak lega */
+        .cy-card .cy-inner, .cy-card.static .cy-inner { height: 80px; padding-left: 104px; }
+        .cy-card .cy-avatar { left: 28px; top: 10px; bottom: auto; width: 60px; height: 60px; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+        .cy-card .cy-inner::before { left: 90px; width: 24px; }
+
+        /* HALAMAN DAFTAR MEMBER */
+        #memberView { background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,26,43,0.045) 22px 24px), linear-gradient(180deg, #16080b, #0a0a0d 40%); }
+        #memberView .mv-header { border-bottom: 2px solid #ff1a2b; box-shadow: 0 4px 16px rgba(255,26,43,0.3); }
+        #memberView .mv-btn, #memberView .mv-icon-btn { border: 0; border-radius: 0; font-style: italic; color: #fff; background: linear-gradient(135deg, #ff2a3a, #8f000b); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        #memberView .mv-title { font-style: italic; font-weight: 900; }
+        #memberView .mv-count-pill { border: 0; border-radius: 0; background: #ff1a2b; color: #fff; transform: skewX(-12deg); }
+        #memberView .mv-search-wrap { padding: 2px; background: linear-gradient(90deg, #ff1a2b, #4a151b 60%, #ff1a2b); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+        #memberView .mv-search-input { width: 100%; border: 0; border-radius: 0; background: #121015; font-style: italic; clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%); }
+        #memberView .mv-section-title { font-style: italic; padding: 4px 16px 4px 10px; background: linear-gradient(90deg, #ff1a2b, #8f000b); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+        #memberView .mv-section-line { height: 2px; background: linear-gradient(90deg, #ff1a2b, rgba(255,26,43,0)); }
+        #memberView .mv-section-count { font-style: italic; font-weight: 800; }
 
 </style>
 </head>
@@ -2335,12 +2363,6 @@
                 </form>
             </div>
 
-            <div id="editMemberError" class="inline-error" style="margin-top: 12px;"></div>
-            <button id="saveMemberBtn" type="submit" form="editMemberForm" class="btn-primary" style="display: none; margin-top: 12px;">Simpan Perubahan</button>
-            <div class="danger-row">
-                        <button id="deleteMemberBtn" type="button" class="btn-danger">Hapus Member</button>
-                        <button id="cancelDeleteBtn" type="button" class="btn-cancel-inline" style="display: none;">Batal</button>
-                    </div>
         </div>
     </div>
 
@@ -2433,6 +2455,22 @@
                 <div id="accountError" class="inline-error"></div>
                 <button id="accountSubmit" type="submit" class="btn-primary" style="margin-top: 12px;">Buat Akun</button>
             </form>
+        </div>
+    </div>
+
+    <div id="editMenu" role="dialog" aria-modal="true" aria-labelledby="editMenuTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="editMenuTitle" class="modal-title">Edit Profil</h2>
+                <button id="editMenuClose" type="button" class="modal-close-btn" aria-label="Tutup">&times;</button>
+            </div>
+            <div id="editMenuList"></div>
+            <div id="editMemberError" class="inline-error" style="margin-top: 12px;"></div>
+            <button id="saveMemberBtn" type="submit" form="editMemberForm" class="btn-primary" style="display: none; margin-top: 12px;">Simpan Perubahan</button>
+            <div class="danger-row">
+                        <button id="deleteMemberBtn" type="button" class="btn-danger">Hapus Member</button>
+                        <button id="cancelDeleteBtn" type="button" class="btn-cancel-inline" style="display: none;">Batal</button>
+                    </div>
         </div>
     </div>
 
@@ -2587,7 +2625,6 @@
             const memberModalTitle = document.getElementById('memberModalTitle');
             const mmEditBtn = document.getElementById('mmEditBtn');
             const PEN_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.95l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
-            let profileEditMode = false;
             let fieldTarget = null;
             const mmPreview = document.getElementById('mmPreview');
             const mmAdminWaSlot = document.getElementById('mmAdminWaSlot');
@@ -2791,6 +2828,7 @@
 
             function closeMemberModal() {
                 memberModal.classList.remove('open');
+                document.getElementById('editMenu').classList.remove('open');
                 selectedMemberId = null;
                 resetConfirmStates();
             }
@@ -3010,14 +3048,6 @@
                 const tagVal = adminEditable ? editTagSelect.value : m.tag;
                 const noteVal = adminEditable ? editNoteInput.value.trim() : (m.note || '');
                 const themeCls = getThemeClass(tagVal);
-                const pen = (field, allowed) => (profileEditMode && allowed)
-                    ? ' <button type="button" class="mm-pen" data-edit="' + field + '" aria-label="Ubah">' + PEN_ICON + '</button>'
-                    : '';
-                const photo = (kind, has, confirming) => !(profileEditMode && editable) ? '' :
-                    '<button type="button" class="mm-plus ' + kind + '" data-edit="' + kind + '" aria-label="Ganti gambar">+</button>';
-                const remove = (kind, has, confirming) => (profileEditMode && editable && has)
-                    ? '<button type="button" class="mm-x ' + kind + '" data-edit="x' + kind + '" aria-label="Hapus gambar">' + (confirming ? 'Yakin?' : '&times;') + '</button>'
-                    : '';
                 const av = safeImageUrl(draftAvatarPreview);
                 const bn = safeImageUrl(draftBannerPreview);
 
@@ -3030,44 +3060,65 @@
 
                 const themeExtra = (m.role === 'admin' && (tagVal || 'Member') === 'Member') ? ' is-admin' : '';
                 const adminBadge = (isAdmin() && m.role === 'admin') ? '<span class="cy-admin">ADMIN</span>' : '';
-                const notePen = (profileEditMode && adminEditable && !noteVal)
-                    ? '<button type="button" class="mm-pen" data-edit="note">+ Note</button>'
-                    : pen('note', adminEditable);
 
                 mmPreview.innerHTML =
-                    '<div class="cy-wrap">' +
-                        '<div class="cy-card static ' + themeCls + themeExtra + (profileEditMode ? ' editing' : '') + '">' +
-                            '<span class="cy-outer"><span class="cy-inner"' + bannerStyle + '>' +
-                                '<span class="cy-avatar">' + (av ? avatarInner : '<b>' + avatarInner + '</b>') + '</span>' +
-                                '<span class="cy-info">' +
-                                    '<span class="cy-line">' + buildTagHtml(tagVal) + pen('tag', adminEditable) + '<span class="cy-name">' + escapeHtml(nameVal) + '</span>' + pen('name', editable) + adminBadge + '</span>' +
-                                    '<span class="cy-sub"><span class="cy-id">ID: ' + escapeHtml(idVal) + '</span>' + pen('gameid', adminEditable) + buildNoteHtml(noteVal) + notePen + '</span>' +
-                                '</span>' +
-                            '</span></span>' +
-                            '<span class="cy-tab" aria-hidden="true"></span>' +
-                        '</div>' +
-                        photo('av') + remove('av', Boolean(av), removeAvatarConfirm) +
-                        photo('bn') + remove('bn', Boolean(bn), removeBannerConfirm) +
-                    '</div>' +
-                    ((profileEditMode && adminEditable && (tagVal === 'Ketua' || tagVal === 'Wakil'))
-                        ? '<div class="mm-sort-row"><span>Urutan: ' + escapeHtml(editSortInput.value) + '</span>' + pen('sort', true) + '</div>'
-                        : '');
+                    '<div class="cy-card static ' + themeCls + themeExtra + '">' +
+                        '<span class="cy-outer"><span class="cy-inner"' + bannerStyle + '>' +
+                            '<span class="cy-avatar">' + (av ? avatarInner : '<b>' + avatarInner + '</b>') + '</span>' +
+                            '<span class="cy-info">' +
+                                '<span class="cy-line">' + buildTagHtml(tagVal) + '<span class="cy-name">' + escapeHtml(nameVal) + '</span>' + adminBadge + '</span>' +
+                                '<span class="cy-sub"><span class="cy-id">ID: ' + escapeHtml(idVal) + '</span>' + buildNoteHtml(noteVal) + '</span>' +
+                            '</span>' +
+                        '</span></span>' +
+                        '<span class="cy-tab" aria-hidden="true"></span>' +
+                    '</div>';
 
                 removeAvatarBtn.disabled = !av;
                 removeBannerBtn.disabled = !bn;
+                if (document.getElementById('editMenu').classList.contains('open')) renderEditMenu();
             }
 
-            function setProfileEditMode(on) {
+            /* menyiapkan tombol edit saat profil dibuka */
+            function setProfileEditMode() {
                 const m = members.find((item) => item.id === selectedMemberId);
                 if (!m) return;
-                const allowed = canEditBasic(m) || canDeleteMember(m);
-                profileEditMode = Boolean(on && allowed);
-                mmEditBtn.style.display = allowed ? 'flex' : 'none';
-                mmEditBtn.setAttribute('aria-pressed', String(profileEditMode));
-                saveMemberBtn.style.display = (profileEditMode && canEditBasic(m)) ? 'block' : 'none';
-                deleteMemberBtn.parentElement.style.display = (profileEditMode && canDeleteMember(m)) ? 'flex' : 'none';
+                document.getElementById('editMenu').classList.remove('open');
+                mmEditBtn.style.display = (canEditBasic(m) || canDeleteMember(m)) ? 'flex' : 'none';
                 renderAdminWaSlot(m);
                 updateModalPreview(m);
+            }
+
+            function renderEditMenu() {
+                const m = members.find((item) => item.id === selectedMemberId);
+                if (!m) return;
+                const basic = canEditBasic(m);
+                const full = canEditAdminFields(m);
+                const row = (label, value, buttons) =>
+                    '<div class="em-row"><span class="em-text"><small>' + label + '</small><b>' + escapeHtml(value) + '</b></span>' + buttons + '</div>';
+                const btn = (key, text, cls) => '<button type="button" class="em-btn ' + (cls || '') + '" data-edit="' + key + '">' + text + '</button>';
+                const photoRow = (label, kind, url, confirming) =>
+                    row(label, url ? 'Terpasang' : 'Belum ada', btn(kind, 'Ganti') + (url ? btn('x' + kind, confirming ? 'Yakin?' : 'Hapus', 'danger') : ''));
+                let html = '';
+                if (basic) {
+                    html += photoRow('Foto Profil', 'av', draftAvatarPreview, removeAvatarConfirm) +
+                        photoRow('Banner', 'bn', draftBannerPreview, removeBannerConfirm) +
+                        row('Nickname Game', editNameInput.value, btn('name', 'Ubah'));
+                }
+                if (full) {
+                    html += row('ID Game', editGameIdInput.value || '-', btn('gameid', 'Ubah')) +
+                        row('Tag', editTagSelect.value, btn('tag', 'Ubah')) +
+                        row('Note', editNoteInput.value || '-', btn('note', 'Ubah')) +
+                        (editTagSelect.value !== 'Member' ? row('Urutan', editSortInput.value, btn('sort', 'Ubah')) : '') +
+                        row('No. WhatsApp', editWaInput.value || 'Belum diisi', btn('wa', 'Ubah'));
+                }
+                document.getElementById('editMenuList').innerHTML = html;
+                saveMemberBtn.style.display = basic ? 'block' : 'none';
+                deleteMemberBtn.parentElement.style.display = canDeleteMember(m) ? 'flex' : 'none';
+            }
+
+            function openEditMenu() {
+                renderEditMenu();
+                document.getElementById('editMenu').classList.add('open');
             }
 
             function openFieldDialog(field) {
@@ -3116,8 +3167,7 @@
                     mmAdminWaSlot.innerHTML = '';
                     return;
                 }
-                const waEdit = profileEditMode && canEditAdminFields(m);
-                const waText = String((waEdit ? editWaInput.value : memberContactsMap[m.id]) || '').trim() || 'Belum diisi';
+                const waText = String(memberContactsMap[m.id] || '').trim() || 'Belum diisi';
                 const waLink = normalizeWaLink(waText);
                 const copyBtn = waLink
                     ? '<button type="button" id="mmCopyWaBtn" class="mm-mini-btn">Salin WA</button>'
@@ -3131,7 +3181,7 @@
                         '<div class="mm-wa-head">No. WhatsApp (Hanya Admin)</div>' +
                         '<div class="mm-wa-row">' +
                             '<span class="mm-info-val">' + escapeHtml(waText) + '</span>' +
-                            '<div style="display:flex;gap:6px;">' + (waEdit ? '<button type="button" class="mm-pen" data-edit="wa" aria-label="Ubah nomor WA">' + PEN_ICON + '</button>' : copyBtn + chatBtn) + '</div>' +
+                            '<div style="display:flex;gap:6px;">' + copyBtn + chatBtn + '</div>' +
                         '</div>' +
                     '</div>';
 
@@ -3487,7 +3537,6 @@
                 if (e.target === memberModal) closeMemberModal();
             });
 
-            mmPreview.addEventListener('click', handleProfileEditClick);
             document.getElementById('homeLoginBtn').addEventListener('click', openLogin);
             document.getElementById('closeAccountBtn').addEventListener('click', closeAccountModal);
             document.getElementById('accountCard').addEventListener('change', (e) => {
@@ -3530,12 +3579,10 @@
                     btn.textContent = 'Buat Akun';
                 }
             });
-            mmAdminWaSlot.addEventListener('click', handleProfileEditClick);
-            mmEditBtn.addEventListener('click', () => {
-                /* mematikan mode edit = batalkan perubahan yang belum disimpan */
-                if (profileEditMode) openMemberModal(selectedMemberId);
-                else setProfileEditMode(true);
-            });
+            mmEditBtn.addEventListener('click', openEditMenu);
+            document.getElementById('editMenuList').addEventListener('click', handleProfileEditClick);
+            /* menutup pop up = batalkan perubahan yang belum disimpan */
+            document.getElementById('editMenuClose').addEventListener('click', () => openMemberModal(selectedMemberId));
             document.getElementById('fieldCancel').addEventListener('click', closeFieldDialog);
             document.getElementById('fieldForm').addEventListener('submit', (e) => {
                 e.preventDefault();
@@ -3906,6 +3953,10 @@
                 closeAccountModal();
                 if (document.getElementById('fieldOverlay').classList.contains('open')) {
                     closeFieldDialog();
+                    return;
+                }
+                if (document.getElementById('editMenu').classList.contains('open')) {
+                    openMemberModal(selectedMemberId);
                     return;
                 }
                 if (document.getElementById('cropOverlay').classList.contains('open')) {
