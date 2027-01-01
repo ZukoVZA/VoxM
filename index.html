@@ -2910,20 +2910,25 @@
                 return Boolean(currentUser && m && m.user_id && m.user_id === currentUser.id);
             }
 
+            /* pemilik web: satu-satunya yang boleh mengubah data admin lain */
+            function isOwner() {
+                return Boolean(isAdmin() && currentMember.is_owner === true);
+            }
+
             function isOtherAdmin(m) {
-                return Boolean(isAdmin() && m && m.role === 'admin' && !isSelf(m));
+                return Boolean(isAdmin() && !isOwner() && m && m.role === 'admin' && !isSelf(m));
             }
 
             function canEditBasic(m) {
-                return Boolean(isSelf(m) || (isAdmin() && m && m.role !== 'admin'));
+                return Boolean(isSelf(m) || (isAdmin() && m && (isOwner() || m.role !== 'admin')));
             }
 
             function canEditAdminFields(m) {
-                return Boolean(isAdmin() && m && (m.role !== 'admin' || isSelf(m)));
+                return Boolean(isAdmin() && m && (isOwner() || m.role !== 'admin' || isSelf(m)));
             }
 
             function canDeleteMember(m) {
-                return Boolean(isAdmin() && m && !isSelf(m));
+                return Boolean(isAdmin() && m && !isSelf(m) && !m.is_owner);
             }
 
             function setStatus(message, isInfo, showRetry) {
