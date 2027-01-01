@@ -2928,7 +2928,7 @@
             }
 
             function canDeleteMember(m) {
-                return Boolean(isAdmin() && m && !isSelf(m) && !m.is_owner);
+                return Boolean(isAdmin() && m && !isSelf(m));
             }
 
             function setStatus(message, isInfo, showRetry) {
