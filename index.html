@@ -2094,6 +2094,9 @@
         :is(#fieldOk, #cropOk) { background: linear-gradient(135deg, var(--r), color-mix(in srgb, var(--r) 65%, #000)) !important; }
         :is(#fieldOverlay, #cropOverlay).pf-wakil :is(#fieldOk, #cropOk) { color: #000; }
 
+        .em-text b.em-hint { font-weight: 400; opacity: 0.4; white-space: normal; }
+        #addNoteInput::placeholder { font-size: 0.68rem; }
+
 </style>
 </head>
 <body>
@@ -2541,7 +2544,7 @@
                     </div>
                     <div class="form-group">
                         <label for="addNoteInput" class="form-label">Note Kecil</label>
-                        <input id="addNoteInput" type="text" class="form-input" placeholder="mis. 1A, Baru">
+                        <input id="addNoteInput" type="text" class="form-input" placeholder="Digunakan bagi yang punya dua akun">
                     </div>
                 </div>
                 <div class="form-row-2">
@@ -3310,7 +3313,7 @@
                 if (full) {
                     html += row('ID Game', editGameIdInput.value || '-', btn('gameid', 'Ubah')) +
                         row('Tag', editTagSelect.value, btn('tag', 'Ubah')) +
-                        row('Note', editNoteInput.value || '-', btn('note', 'Ubah')) +
+                        row('Note', editNoteInput.value, btn('note', 'Ubah')).replace('<b></b>', '<b class="em-hint">Digunakan bagi yang punya dua akun</b>') +
                         (editTagSelect.value !== 'Member' ? row('Urutan', editSortInput.value, btn('sort', 'Ubah')) : '') +
                         row('No. WhatsApp', editWaInput.value || 'Belum diisi', btn('wa', 'Ubah'));
                 }
@@ -3438,6 +3441,7 @@
                 text.style.display = (isTag || isBio || isOrigin) ? 'none' : 'block';
                 select.style.display = isTag ? 'block' : 'none';
                 text.type = field === 'sort' ? 'number' : (field === 'join' ? 'date' : 'text');
+                text.placeholder = field === 'note' ? 'Digunakan bagi yang punya dua akun' : '';
                 (isTag ? select : text).value = fieldTarget.value;
                 document.getElementById('fieldLabel').textContent = map[field][0];
                 document.getElementById('fieldOverlay').classList.add('open');
