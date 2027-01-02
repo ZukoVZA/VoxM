@@ -2097,6 +2097,11 @@
         .em-text b.em-hint { font-weight: 400; opacity: 0.4; white-space: normal; }
         #addNoteInput::placeholder { font-size: 0.68rem; }
 
+        /* NOMOR URUT di pojok kiri atas card */
+        .cy-no { position: absolute; left: -6px; top: 0; z-index: 5; width: 36px; height: 46px; padding: 2px 0 0 3px; box-sizing: border-box; font-size: 0.86rem; line-height: 1.2; font-weight: 900; font-style: italic; color: #fff; text-shadow: 0 1px 3px #000; background: var(--edge); clip-path: polygon(0 0, 100% 0, 0 100%); }
+        .theme-wakil .cy-no, .theme-ketua .cy-no { color: #000; text-shadow: none; }
+        .cy-card.theme-ketua .cy-no { background: var(--edge) 0 0 / 200% 100%; animation: cyRainbow 3s linear infinite; }
+
 </style>
 </head>
 <body>
@@ -3176,6 +3181,18 @@
                 );
             }
 
+            /* urutan daftar: Ketua, Wakil, lalu admin, lalu abjad */
+            function compareMembers(a, b) {
+                const rank = { Ketua: 0, Wakil: 1 };
+                const ra = rank[a.tag] ?? 2;
+                const rb = rank[b.tag] ?? 2;
+                if (ra !== rb) return ra - rb;
+                const diff = ra < 2
+                    ? (a.sort_order ?? 100) - (b.sort_order ?? 100)
+                    : Number(b.role === 'admin') - Number(a.role === 'admin');
+                return diff || sortNameKey(a.display_name).localeCompare(sortNameKey(b.display_name), 'id');
+            }
+
             function renderMemberView() {
                 memberCountPill.textContent = String(members.length);
 
@@ -3192,18 +3209,11 @@
 
                 const leaders = filtered
                     .filter((m) => m.tag === 'Ketua' || m.tag === 'Wakil')
-                    .sort((a, b) => {
-                        const rank = { Ketua: 0, Wakil: 1 };
-                        const rDiff = (rank[a.tag] ?? 2) - (rank[b.tag] ?? 2);
-                        if (rDiff !== 0) return rDiff;
-                        const sDiff = (a.sort_order ?? 100) - (b.sort_order ?? 100);
-                        if (sDiff !== 0) return sDiff;
-                        return sortNameKey(a.display_name).localeCompare(sortNameKey(b.display_name), 'id');
-                    });
+                    .sort(compareMembers);
 
                 const regulars = filtered
                     .filter((m) => m.tag !== 'Ketua' && m.tag !== 'Wakil')
-                    .sort((a, b) => Number(b.role === 'admin') - Number(a.role === 'admin') || sortNameKey(a.display_name).localeCompare(sortNameKey(b.display_name), 'id'));
+                    .sort(compareMembers);
 
                 leadersSection.style.display = leaders.length > 0 ? 'block' : 'none';
                 leadersCount.textContent = String(leaders.length);
@@ -3221,6 +3231,12 @@
                 } else {
                     membersList.innerHTML = regulars.map(renderMemberCardHtml).join('');
                 }
+
+                /* nomor urut tetap sesuai posisi di daftar lengkap, juga saat mencari */
+                const numbers = new Map([...members].sort(compareMembers).map((m, i) => [String(m.id), i + 1]));
+                [leadersList, membersList].forEach((list) => list.querySelectorAll('[data-member-id]').forEach((card) => {
+                    card.insertAdjacentHTML('beforeend', '<span class="cy-no">' + numbers.get(card.getAttribute('data-member-id')) + '</span>');
+                }));
 
                 /* hanya card di daftar (card drawer punya listener sendiri) */
                 [...leadersList.querySelectorAll('[data-member-id]'), ...membersList.querySelectorAll('[data-member-id]')].forEach((card) => {
